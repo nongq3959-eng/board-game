@@ -17,7 +17,28 @@
 </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-3 flex flex-col items-center">
-<div id="lobby" class="w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+
+<div id="authBox" class="w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <h1 class="font-bold text-lg text-center">🔐 บัญชีผู้เล่น</h1>
+  <div class="grid grid-cols-2 gap-2">
+    <button id="tabLogin" onclick="setAuthTab('login')" class="p-2 rounded-xl bg-indigo-600 text-xs font-bold">เข้าสู่ระบบ ID</button>
+    <button id="tabReg" onclick="setAuthTab('reg')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">สร้าง ID ใหม่</button>
+  </div>
+  <div class="space-y-2">
+    <input id="accName" placeholder="ชื่อผู้เล่น..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+    <input id="accPass" type="password" placeholder="รหัสผ่าน..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+  </div>
+  <button id="authSubmitBtn" onclick="submitAuth()" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">เข้าสู่ระบบ</button>
+  <button onclick="playGuest()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm text-amber-300">⚡ เข้าเล่นเลย (ไม่ต้องมี ID)</button>
+  <div id="authMsg" class="text-xs text-center text-rose-300 min-h-[18px]"></div>
+  <div id="savedList" class="text-[11px] text-slate-400 bg-slate-950 p-2.5 rounded-xl border border-slate-800"></div>
+</div>
+
+<div id="lobby" class="hidden w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <div class="flex justify-between items-center bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+    <span class="text-xs text-slate-300">ผู้เล่น: <b id="curUserTxt" class="text-emerald-400"></b></span>
+    <button onclick="logoutAcc()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs text-rose-300">เปลี่ยน ID</button>
+  </div>
   <h1 class="font-bold text-lg text-center">♟️ หมากรุก • หมากฮอส • ต่อคำ</h1>
   <div class="grid grid-cols-3 gap-2">
     <button id="gCk" onclick="setGame('checkers')" class="p-2 rounded-xl bg-indigo-600 text-xs font-bold">หมากฮอส</button>
@@ -89,13 +110,53 @@
     <div id="wMsg" class="text-xs text-slate-300"></div>
   </div>
   <div class="flex gap-2">
-    <input id="wCh" maxlength="1" placeholder="เติม 1 ตัวอักษร/สระ..." onkeydown="if(event.key==='Enter')addCh()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-center font-bold text-amber-300">
+    <input id="wCh" placeholder="พิมพ์คำที่มีตัวอักษรนี้..." onkeydown="if(event.key==='Enter')addCh()" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-center font-bold text-amber-300">
     <button id="wBtn" onclick="addCh()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-sm">เติม</button>
   </div>
 </div>
 
 <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
+let authMode='login',curUser=null;
+function loadAccs(){try{return JSON.parse(localStorage.getItem('bg_accs')||'{}');}catch(_){return{};}}
+function saveAccs(o){localStorage.setItem('bg_accs',JSON.stringify(o));}
+function renderSavedAccs(){
+  const names=Object.keys(loadAccs());
+  savedList.textContent=names.length?('ID ที่บันทึกไว้ในเครื่องนี้: '+names.join(', ')):'ยังไม่มี ID ที่สร้างไว้ในเครื่องนี้';
+}
+function setAuthTab(m){
+  authMode=m; authMsg.textContent='';
+  tabLogin.className='p-2 rounded-xl text-xs font-bold '+(m==='login'?'bg-indigo-600':'bg-slate-800');
+  tabReg.className='p-2 rounded-xl text-xs font-bold '+(m==='reg'?'bg-emerald-600':'bg-slate-800');
+  authSubmitBtn.textContent=m==='login'?'เข้าสู่ระบบ':'สร้าง ID และบันทึก';
+  authSubmitBtn.className='w-full py-2.5 rounded-xl font-bold text-sm '+(m==='login'?'bg-indigo-600':'bg-emerald-600');
+}
+function enterLobby(name){
+  curUser=name; curUserTxt.textContent=name;
+  authBox.classList.add('hidden'); lobby.classList.remove('hidden');
+}
+function submitAuth(){
+  const name=accName.value.trim(), pass=accPass.value;
+  if(!name||!pass){authMsg.textContent='กรุณากรอกทั้งชื่อและรหัสผ่าน';return;}
+  const accs=loadAccs();
+  if(authMode==='reg'){
+    if(accs[name]){authMsg.textContent='มีชื่อ ID "'+name+'" อยู่แล้ว ลองเปลี่ยนชื่อหรือเข้าสู่ระบบ';return;}
+    accs[name]={pass}; saveAccs(accs); renderSavedAccs();
+    accPass.value=''; authMsg.textContent=''; enterLobby(name);
+  }else{
+    if(!accs[name]){authMsg.textContent='ไม่พบ ID ชื่อ "'+name+'" ในเครื่องนี้';return;}
+    if(accs[name].pass!==pass){authMsg.textContent='รหัสผ่านไม่ถูกต้อง';return;}
+    accPass.value=''; authMsg.textContent=''; enterLobby(name);
+  }
+}
+function playGuest(){
+  enterLobby('ผู้เล่นทั่วไป');
+}
+function logoutAcc(){
+  curUser=null; goLobby(); lobby.classList.add('hidden'); authBox.classList.remove('hidden'); renderSavedAccs();
+}
+renderSavedAccs();
+
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false,peer=null,conn=null,isHost=false,wTimer=null;
 
 function setGame(g){
@@ -125,15 +186,14 @@ function bindConn(){
   conn.on('open',()=>{mode='online';if(isHost){if(gameType==='word')startWordOnlineHost();else{resetBoard();openGame();sync();}}});
   conn.on('data',d=>{
     if(d.t==='s'){gameType=d.g;rule=d.r;b=d.b;turn=d.turn;huffs=d.h||[];over=d.o;sel=null;moves=[];openGame();draw();setTurnText(d.m);}
-    if(d.t==='w'){gameType='word';mode='online';pl=d.pl;wt=d.wt;wc=d.wc;wRem=d.wRem;wEnd=d.wEnd;showWordScreen();drawWord();wMsg.textContent=d.msg||'';}
-    if(d.t==='w_ch'&&isHost)applyWordChar(d.ch,d.fromIdx);
+    if(d.t==='w'){gameType='word';mode='online';pl=d.pl;wt=d.wt;wStart=d.wStart;wWord=d.wWord;wRem=d.wRem;wEnd=d.wEnd;showWordScreen();drawWord();wMsg.textContent=d.msg||'';}
+    if(d.t==='w_ans'&&isHost)applyWordAnswer(d.word,d.fromIdx);
   });
 }
 function sync(m=''){if(mode==='online'&&conn&&conn.open)conn.send({t:'s',g:gameType,r:rule,b,turn,h:huffs,o:over,m});}
-function syncWord(msg=''){if(mode==='online'&&isHost&&conn&&conn.open)conn.send({t:'w',pl,wt,wc,wRem,wEnd,msg});}
 function startLocal(m){mode=m;mySide='w';resetBoard();openGame();}
 function openGame(){
-  lobby.classList.add('hidden');wordGame.classList.add('hidden');game.classList.remove('hidden');
+  authBox.classList.add('hidden');lobby.classList.add('hidden');wordGame.classList.add('hidden');game.classList.remove('hidden');
   infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+mode.toUpperCase();
   draw();setTurnText();
 }
@@ -173,7 +233,7 @@ function draw(){
 function setTurnText(m){
   const mine=(mode==='local')||(mode==='ai'&&turn==='w')||(mode==='online'&&turn===mySide);
   huffBar.classList.toggle('hidden',!(gameType==='checkers'&&rule==='huff'&&huffs.length>0&&mine&&!over));
-  turnTxt.textContent=m||(over?'จบเกม!':(mine?'ตาของคุณ':'รออีกฝ่าย...'));
+  turnTxt.textContent=m||(over?'จบเกม!':(mine?'ตาของคุณ ('+(curUser||'ผู้เล่น')+')':'รออีกฝ่าย...'));
 }
 
 function tap(r,c){
@@ -214,14 +274,47 @@ function getMoves(r,c){
   else{const ds=[];if('RQ'.includes(p.t))ds.push([-1,0],[1,0],[0,-1],[0,1]);if('BQ'.includes(p.t))ds.push([-1,-1],[-1,1],[1,-1],[1,1]);for(const[dr,dc]of ds){let s=1;while(add(r+dr*s,c+dc*s))s++;}}
   return out;
 }
-let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false;
+
+function step(from,m){
+  huffs=[];
+  const hadCaps=(gameType==='checkers'&&rule==='huff'&&!m.cap)?allCaps(turn):[];
+  const p=b[from.r][from.c]; b[m.to.r][m.to.c]=p; b[from.r][from.c]=null;
+  if(m.cap)b[m.cap.r][m.cap.c]=null;
+  if(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7)))p.k=1;
+  if(gameType==='chess'&&p.t==='P'&&(m.to.r===0||m.to.r===7))p.t='Q';
+  if(hadCaps.length)huffs=hadCaps.map(x=>(x.r===from.r&&x.c===from.c)?{r:m.to.r,c:m.to.c}:x);
+  sel=null;moves=[];turn=turn==='w'?'b':'w';
+  let any=false; for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===turn&&getMoves(r,c).length)any=true;
+  if(!any)over=true;
+  draw(); const msg=over?'🏆 ชนะแล้ว!':undefined; setTurnText(msg); sync(msg||'');
+  if(!over&&mode==='ai'&&turn==='b')setTimeout(bot,450);
+}
+function doHuff(){const x=huffs[0];if(!x)return;b[x.r][x.c]=null;huffs=[];draw();setTurnText('🦵 หักขาแล้ว!');sync('🦵 หักขาแล้ว!');}
+function bot(){
+  if(over||turn!=='b')return;
+  if(gameType==='checkers'&&rule==='huff'&&huffs.length){const x=huffs[0];b[x.r][x.c]=null;huffs=[];draw();setTurnText('🤖 บอทหักขา!');setTimeout(bot,450);return;}
+  const all=[]; for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s==='b')getMoves(r,c).forEach(m=>all.push({from:{r,c},m}));
+  if(!all.length)return; const caps=all.filter(x=>x.m.cap); const pool=caps.length?caps:all;
+  const pick=pool[Math.floor(Math.random()*pool.length)]; step(pick.from,pick.m);
+}
+  let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false;
 const TH_OK=/^[ก-ฮะ-ูเ-ไ็่้๊๋์]$/;
 const TH_WORDS=new Set(['กา','กาก','กาง','กาด','กาน','กาบ','กาม','กาย','กาล','กาว','กิน','กิ่ง','กิด','กิ่ว','กู้','เก่ง','เกด','เก็บ','เกรง','เกลา','เกลือ','เกาะ','โกง','โกน','โกหก','ไกล','ไก่','ขา','ขาด','ขาย','ข่าว','ขิง','ขี่','ขุด','ไข่','ขอ','ของ','ขอบคุณ','ขน','ขยัน','ขวา','เข้า','เขียน','คบ','คน','ครบ','ครั้ง','คราว','คลื่น','ความ','คอ','คอย','คำ','คิด','คืน','คุณ','คู่','เค็ม','โค้ง','ใคร','งง','ง่วง','งู','เงา','เงิน','ง่าย','จม','จรด','จริง','จวน','จอด','จอง','จอม','จังหวะ','จับ','จำ','จิต','จีบ','จูบ','เจ็ด','เจ็บ','เจริญ','ใจ','จาน','ชง','ชน','ชม','ช่วย','ชวน','ช่อ','ชอบ','ช้าง','ช้า','ชิ้น','ชีวา','ชุก','ชู','เชิญ','เช้า','โชค','ใช่','ซน','ซ่อม','ซอย','ซัก','ซ้ำ','ซิ่ง','ซื้อ','ซุ้ม','ดง','ดนตรี','ดม','ดอก','ดอย','ดัง','ดัน','ดำ','ดิน','ดี','ดู','เด็ด','เดิน','เดือน','โด่ง','โดย','ใด','ตก','ตบ','ตรง','ตรวจ','ตรอก','ตลก','ตอก','ตอน','ตอง','ตั้ง','ตัว','ตา','ต้าน','ติด','ตื่น','ตี','ตุ๊กตา','ตูน','เต้น','เต็ม','เต่า','โต','ใต้','ถก','ถนน','ถ่ม','ถอย','ถั่ว','ถ่าน','ถ่าย','ถ้ำ','ถิ่น','ถึง','ถุง','ถูก','เถียง','แถว','ไถ','ทก','ทด','ทน','ทม','ทรง','ทราย','ทลวง','ทอ','ทอง','ท่อน','ทัก','ทัพ','ทำ','ที','ทุก','ทุน','ทูน','เท','เท้า','ไทย','นก','นน','นรก','นอน','นอก','นั่ง','นับ','นำ','นิ่ง','นิทาน','นิ้ว','นึก','นูน','เนย','เน้น','น้อย','ใน','บง','บด','บน','บรม','บวก','บอก','บอด','บ่อน','บ่อย','บัง','บัด','บาน','บาท','บ้าน','บิน','บีบ','บุ้ง','บุญ','เบื่อ','เบา','แบก','ใบ','ปฐม','ปน','ปรบ','ปลวก','ปลา','ปลุก','ปอก','ปอง','ปัด','ปั้น','ป่า','ป้าย','ปิ่น','ปืน','ปู','เป็ด','เป็น','เปิด','เปียก','ไป','ผง','ผล','ผลไม้','ผอม','ผัด','ผัน','ผ่าน','ผ่า','ผูก','เผ็ด','เผา','แผ่','ไผ่','ฝน','ฝัน','ฝาก','ฝ้าย','ฝูง','พก','พนัน','พบ','พรม','พรหม','พรุ่ง','พล','พลอย','พอ','พ่อ','พัง','พัน','พาย','พ่าย','พี่','พุทธ','พูด','เพชร','เพิ่ง','เพิ่ม','เพียบ','เพื่อ','แพ้','โพรง','ไพเราะ','ฟอง','ฟัก','ฟัน','ฟาง','ฟิต','ฟื้น','ฟู','ไฟ','มงคล','มด','มนต์','มวย','มอง','มอด','มัด','มัน','มา','ม้า','มี','มุก','มุด','มุม','มืด','มือ','เมฆ','เมือง','เมื่อ','แม่','ไม้','ยก','ยง','ยด','ยม','ยย','ยวง','ยอด','ยอน','ย่อง','ยัด','ยัน','ยาว','ย้าย','ยิง','ยิน','ยิ้ม','ยื่น','ยุ่ง','ยุติ','ยู่','เย็น','แย่','ใย','รก','รบ','รถ','ร่ม','รอย','รอง','ร้อน','รัก','รั้ง','รับ','ราก','ราง','ร้าน','ร่าย','ริม','รีบ','รุ่ง','รู้','เร็ว','แรง','ไร่','ลง','ลบ','ลม','ลวก','ลวง','ลวด','ลอย','ลอง','ล่อง','ลัด','ลั่น','ลับ','ลา','ลาก','ลาน','ลาย','ล่า','ลิ้น','ลิง','ลึก','ลืม','ลูบ','เล็ง','เล่น','เล็บ','เลิศ','เลี้ยว','โล่','โลภ','ไล่','วง','วน','วอน','วัง','วัน','วาง','ว่า','ว่าย','วิ่ง','วิญญาณ','วุ่น','วูบ','เวลา','เวียน','ไว้','ศพ','ศึก','ศูนย์','ศรัทธา','เศร้า','สงบ','สงสัย','สด','สน','สนิม','สม','สมอง','ส้ม','สวม','สอง','ส่อง','สัด','สั้น','สาม','สาย','ส่าย','สิบ','สิงห์','สี','สุข','สู้','เสือ','แสง','ใส่','หก','หน','หนวก','หนอน','หนอง','หนัง','หนาว','หน้า','หนี','หนู','หนึ่ง','หมด','หมวก','หมอ','หมัด','หมา','หมาย','หม่น','หวัง','หว่าน','หัว','ห่าง','ห้าม','หิว','หีบ','หุบ','หู','ห่ม','ห่อ','ห้อย','ใหญ่','ใหม่','ให้','อก','อด','อนาคต','อบ','อวย','ออม','ออก','อ้อน','อัด','อัน','อาย','อ้าย','อ่าว','อิง','อิ่ม','อี','อุ่น','อุ้ม','อูฐ','เอก','เอียง','เอ๊ะ','โอ๋','เอา','ไอ']);
 
 function setPC(n){pc=n;[1,2,3,4].forEach(i=>document.getElementById('pc'+i).className='py-1.5 rounded-lg text-xs font-bold '+(i===n?'bg-emerald-600':'bg-slate-800'));}
-function showWordScreen(){lobby.classList.add('hidden');game.classList.add('hidden');wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':'LOCAL');}
-function startWordLocal(){mode='local';pl=[];for(let i=0;i<pc;i++)pl.push({name:'คน '+(i+1),hp:3,bot:false});if(pc===1)pl.push({name:'บอท',hp:3,bot:true});wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกม! คนละ 3 หัวใจ');}
-function startWordOnlineHost(){mode='online';pl=[{name:'ผู้สร้างห้อง',hp:3,bot:false},{name:'ผู้เข้าห้อง',hp:3,bot:false}];wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เชื่อมต่อห้องสำเร็จ! เริ่มต่อคำ');}
+function showWordScreen(){authBox.classList.add('hidden');lobby.classList.add('hidden');game.classList.add('hidden');wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':'LOCAL');}
+function startWordLocal(){
+  mode='local'; pl=[];
+  const uName=curUser||'คน 1';
+  for(let i=0;i<pc;i++)pl.push({name:i===0?uName:('คน '+(i+1)),hp:3,bot:false});
+  if(pc===1)pl.push({name:'บอท',hp:3,bot:true});
+  wEnd=false; showWordScreen(); wt=nextAlive(-1); dealPrompt('เริ่มเกม! คนละ 3 หัวใจ');
+}
+function startWordOnlineHost(){
+  mode='online';
+  pl=[{name:curUser||'ผู้สร้างห้อง',hp:3,bot:false},{name:'ผู้เข้าห้อง',hp:3,bot:false}];
+  wEnd=false; showWordScreen(); wt=nextAlive(-1); dealPrompt('เชื่อมต่อห้องสำเร็จ! เริ่มต่อคำ');
+}
 function restartWord(){if(mode==='online'){if(isHost)startWordOnlineHost();}else startWordLocal();}
 function nextAlive(from){for(let s=1;s<=pl.length;s++){const i=(from+s)%pl.length;if(pl[i].hp>0)return i;}return -1;}
 
@@ -251,7 +344,7 @@ function startClk(){
 }
 
 async function hasMeaning(word){
-  if(!word||word.length<2||!word.startsWith(wStart))return false;
+  if(!word||word.length<2||!word.includes(wStart))return false;
   if(/(.)\1\1/.test(word))return false;
   if(TH_WORDS.has(word))return true;
   try{
@@ -270,9 +363,9 @@ async function hasMeaning(word){
 async function addCh(){
   if(wEnd)return;
   const raw=wCh.value.trim();
-  if(!raw||![...raw].every(c=>TH_OK.test(c))){wMsg.textContent='กรอกคำภาษาไทยที่ขึ้นต้นด้วย "'+wStart+'"';return;}
-  const candidate=raw.startsWith(wStart)?raw:(wStart+raw);
-  if(candidate.length<2){wMsg.textContent='พิมพ์คำให้ยาวอย่างน้อย 2 ตัวอักษร เช่น '+wStart+'า';return;}
+  if(!raw||![...raw].every(c=>TH_OK.test(c))){wMsg.textContent='กรอกคำภาษาไทยที่มีตัว "'+wStart+'"';return;}
+  const candidate=raw.includes(wStart)?raw:(wStart+raw);
+  if(candidate.length<2){wMsg.textContent='พิมพ์คำให้ยาวอย่างน้อย 2 ตัวอักษร เช่น ปา'+wStart+' หรือ '+wStart+'า';return;}
   wCh.value='';
   if(mode==='online'){
     const myIdx=isHost?0:1; if(wt!==myIdx)return;
@@ -300,8 +393,8 @@ function runWBot(){
   if(mode==='online'||wEnd||!pl[wt]||!pl[wt].bot||pl[wt].hp<=0)return;
   setTimeout(async()=>{
     if(wEnd||!pl[wt].bot)return;
-    const pool=[...TH_WORDS].filter(w=>w.startsWith(wStart));
-    const pick=pool.length?(Math.random()<0.85?pool[Math.floor(Math.random()*pool.length)]:wStart+'มั่ว'):wStart+'ซซ';
+    const pool=[...TH_WORDS].filter(w=>w.includes(wStart));
+    const pick=pool.length?(Math.random()<0.85?pool[Math.floor(Math.random()*pool.length)]:'มั่ว'+wStart):wStart+'ซซ';
     await applyWordAnswer(pick,wt);
   },800);
 }
@@ -327,33 +420,13 @@ function drawWord(){
   wTiles.innerHTML='';
   const disp=(wWord||wStart).split('');
   disp.forEach(c=>{const t=document.createElement('div');t.className='tl';t.textContent=c;wTiles.appendChild(t);});
-  wTurn.textContent=wEnd?'จบเกม':('ตาของ: '+(pl[wt]?pl[wt].name:'-')+' • ตัวขึ้นต้น "'+wStart+'"');
+  wTurn.textContent=wEnd?'จบเกม':('ตาของ: '+(pl[wt]?pl[wt].name:'-')+' • ต้องมี "'+wStart+'"');
   wClk.textContent='⏱ '+wRem+'s';
   const myTurn=(mode==='online')?(wt===(isHost?0:1)):(!pl[wt]||!pl[wt].bot);
   const act=!wEnd&&pl[wt]&&pl[wt].hp>0&&myTurn;
   wCh.disabled=!act; wBtn.disabled=!act;
-  wCh.placeholder='พิมพ์คำที่ขึ้นต้นด้วย "'+wStart+'"...';
+  wCh.placeholder='พิมพ์คำที่มีตัว "'+wStart+'"...';
 }
-
-(function attachWordPeerSync(){
-  if(typeof bindConn!=='function')return;
-  const prevBind=bindConn;
-  window.bindConn=function(){
-    prevBind();
-    if(!conn)return;
-    conn.on('data',d=>{
-      if(d&&d.t==='w'){
-        gameType='word'; mode='online';
-        pl=d.pl||pl; wt=d.wt??wt; wStart=d.wStart??wStart; wWord=d.wWord??wWord;
-        wRem=d.wRem??wRem; wEnd=!!d.wEnd;
-        showWordScreen(); drawWord(); wMsg.textContent=d.msg||'';
-      }
-      if(d&&d.t==='w_ans'&&isHost){
-        applyWordAnswer(d.word,d.fromIdx);
-      }
-    });
-  };
-})();
 </script>
 </body>
 </html>
