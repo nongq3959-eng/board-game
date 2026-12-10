@@ -15,6 +15,9 @@
 .pw{background:#fff;border:2px solid #94a3b8;color:#0f172a}.pr{background:#dc2626;border:2px solid #7f1d1d;color:#fff}
 .tl{min-width:42px;height:48px;padding:0 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#1e293b;border:2px solid #475569;color:#fbbf24}
 .ucard{min-width:54px;height:74px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.bb-cell{border-radius:7px;transition:transform .12s ease}
+.bb-mini{display:grid;gap:2px}
+.bb-mini-cell{width:11px;height:11px;border-radius:2px}
 </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-3 flex flex-col items-center">
@@ -62,7 +65,8 @@
     <button id="gXo" onclick="setGame('xo')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">⭕❌ XO</button>
     <button id="gRps" onclick="setGame('rps')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">✊ เป่ายิ้งฉุบ</button>
     <button id="gHm" onclick="setGame('hangman')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">🪢 Hangman</button>
-    <button id="gUno" onclick="setGame('uno')" class="col-span-3 p-2 rounded-xl bg-slate-800 text-xs font-bold">🃏 UNO</button>
+    <button id="gUno" onclick="setGame('uno')" class="col-span-2 p-2 rounded-xl bg-slate-800 text-xs font-bold">🃏 UNO</button>
+    <button id="gBb" onclick="setGame('blockblast')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold text-amber-300">🧱 Block Blast</button>
   </div>
 
   <div id="ruleBox" class="grid grid-cols-2 gap-2">
@@ -87,6 +91,14 @@
       <button onclick="setUC(3)" id="uc3" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">3 คน</button>
       <button onclick="setUC(4)" id="uc4" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">4 คน</button>
     </div>
+  </div>
+
+  <div id="bbBoardBox" class="hidden bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-bold text-amber-300">🏆 อันดับคะแนนสูงสุด Block Blast (เฉพาะ ID)</span>
+      <span class="text-[11px] text-slate-400">เล่นทันทีไม่บันทึก</span>
+    </div>
+    <div id="bbLeaderboard" class="space-y-1.5 text-xs"></div>
   </div>
 
   <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
@@ -206,8 +218,28 @@
     <div id="unoMsg" class="text-xs text-slate-300"></div>
   </div>
   <div><div class="text-xs text-slate-400 mb-1.5">ไพ่ในมือคุณ:</div><div id="unoHand" class="flex flex-wrap gap-1.5"></div></div>
-    </div>
-      <script>
+</div>
+
+<div id="bbGame" class="hidden w-full max-w-md space-y-2.5 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <div class="flex justify-between items-center">
+    <button onclick="goLobby()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">← ออก</button>
+    <span class="text-xs font-bold text-amber-400">🧱 Block Blast</span>
+    <button onclick="resetBlockBlast()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">เริ่มใหม่</button>
+  </div>
+  <div class="grid grid-cols-2 gap-2 text-center bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+    <div><div class="text-[11px] text-slate-400">คะแนนรอบนี้</div><div id="bbScore" class="text-lg font-extrabold text-emerald-400">0</div></div>
+    <div><div class="text-[11px] text-slate-400">สถิติ ID นี้</div><div id="bbBest" class="text-lg font-extrabold text-amber-300">-</div></div>
+  </div>
+  <div id="bbSaveNote" class="text-[11px] text-center text-slate-300"></div>
+  <div id="bbGrid" class="g8 w-full rounded-xl overflow-hidden border-4 border-slate-800 bg-slate-950 p-1 gap-1"></div>
+  <div id="bbMsg" class="text-xs text-center font-bold text-amber-300 min-h-[18px]">เลือกบล็อกด้านล่าง แล้วจิ้มช่องบนกระดาน</div>
+  <div id="bbTray" class="grid grid-cols-3 gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800"></div>
+  <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1">
+    <div class="text-[11px] font-bold text-amber-300">🏆 จัดอันดับคะแนนสูงสุด (เฉพาะ ID)</div>
+    <div id="bbGameBoard" class="space-y-1 text-xs"></div>
+  </div>
+  </div>
+  <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium';
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false;
@@ -225,7 +257,7 @@ function setAuthTab(m){
   authSubmitBtn.textContent=m==='login'?'เข้าสู่ระบบ':'สร้าง ID และบันทึก';
   authSubmitBtn.className='w-full py-2.5 rounded-xl font-bold text-sm '+(m==='login'?'bg-indigo-600':'bg-emerald-600');
 }
-function enterLobby(name,asGuest){curUser=name;isGuestUser=!!asGuest;curUserTxt.textContent=name;authBox.classList.add('hidden');lobby.classList.remove('hidden');}
+function enterLobby(name,asGuest){curUser=name;isGuestUser=!!asGuest;curUserTxt.textContent=name;authBox.classList.add('hidden');lobby.classList.remove('hidden');renderBBBoards();}
 function submitAuth(){
   const name=accName.value.trim(),pass=accPass.value;
   if(!name||!pass)return void(authMsg.textContent='กรุณากรอกชื่อและรหัสผ่าน');
@@ -317,20 +349,26 @@ function startOnlineGame(){
   else{resetBoard();openGame();sync();}
 }
 function sync(m=''){if(mode==='online')broadcastAll({t:'s',g:gameType,r:rule,b,turn,h:huffs,o:over,m});}
-function hideAllScreens(){[authBox,lobby,game,wordGame,xoGame,rpsGame,hmGame,unoGame].forEach(el=>el.classList.add('hidden'));}
+function hideAllScreens(){[authBox,lobby,game,wordGame,xoGame,rpsGame,hmGame,unoGame,bbGame].forEach(el=>el.classList.add('hidden'));}
 function setGame(g){
   gameType=g;
-  const map={checkers:gCk,chess:gCh,word:gWd,xo:gXo,rps:gRps,hangman:gHm,uno:gUno};
-  Object.entries(map).forEach(([k,btn])=>btn.className='p-2 rounded-xl text-xs font-bold '+(k===g?'bg-indigo-600':'bg-slate-800'));
-  ruleBox.classList.toggle('hidden',g!=='checkers');wordOpts.classList.toggle('hidden',g!=='word');unoOpts.classList.toggle('hidden',g!=='uno');
+  const map={checkers:gCk,chess:gCh,word:gWd,xo:gXo,rps:gRps,hangman:gHm,uno:gUno,blockblast:gBb};
+  Object.entries(map).forEach(([k,btn])=>btn.className='p-2 rounded-xl text-xs font-bold '+(k===g?'bg-indigo-600':'bg-slate-800')+(k==='blockblast'?' text-amber-300':''));
+  ruleBox.classList.toggle('hidden',g!=='checkers');
+  wordOpts.classList.toggle('hidden',g!=='word');
+  unoOpts.classList.toggle('hidden',g!=='uno');
+  bbBoardBox.classList.toggle('hidden',g!=='blockblast');
   const twoMode=['checkers','chess','xo','uno'].includes(g);
-  localBtns.classList.toggle('hidden',!twoMode);rpsBotBtn.classList.toggle('hidden',g!=='rps');singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman');
+  localBtns.classList.toggle('hidden',!twoMode);
+  rpsBotBtn.classList.toggle('hidden',g!=='rps');
+  singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman'&&g!=='blockblast');
+  if(g==='blockblast')renderBBBoards();
 }
 function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
 function startLocal(m){destroyActiveNet();mode=m;mySide='w';if(gameType==='xo')return startXO(m);if(gameType==='uno')return startUNO(m);resetBoard();openGame();}
-function startSingleLocal(){destroyActiveNet();if(gameType==='word')startWordLocal();else if(gameType==='hangman')startHangman('local');}
+function startSingleLocal(){destroyActiveNet();if(gameType==='word')startWordLocal();else if(gameType==='hangman')startHangman('local');else if(gameType==='blockblast')startBlockBlast();}
 function openGame(){hideAllScreens();game.classList.remove('hidden');infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+(mode==='ai'?('บอท:'+diffLabel()):mode.toUpperCase());draw();setTurnText();}
-function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');}
+function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();}
 
 function resetBoard(){
   turn='w';sel=null;moves=[];huffs=[];over=false;huffBar.classList.add('hidden');
@@ -546,6 +584,112 @@ function drawUNO(){
   unoTurn.textContent=st.over?'จบเกม!':('ตาของ: '+st.names[st.turn]);
   unoTopCard.className='ucard '+(UNO_BG[st.top.c]||'bg-slate-700');unoTopCard.textContent=st.top.v;unoMsg.textContent=st.msg||'';unoHand.innerHTML='';
   (st.hands[idx]||[]).forEach((c,i)=>{const okC=!st.over&&st.turn===idx&&canPlayUNO(c,st.top),btn=document.createElement('button');btn.className='ucard '+(UNO_BG[c.c]||'bg-slate-700')+(okC?' ring-2 ring-amber-300':' opacity-75');btn.textContent=c.v;btn.onclick=()=>unoPlayAction(i);unoHand.appendChild(btn);});
+}
+
+/* Block Blast + บันทึกและจัดอันดับเฉพาะ ID (เล่นทันทีไม่มี ID ไม่บันทึก) */
+const BB_SHAPES=[
+  {m:[[1]],c:'bg-amber-400'},
+  {m:[[1,1]],c:'bg-emerald-500'},
+  {m:[[1],[1]],c:'bg-emerald-500'},
+  {m:[[1,1,1]],c:'bg-sky-500'},
+  {m:[[1],[1],[1]],c:'bg-sky-500'},
+  {m:[[1,1],[1,1]],c:'bg-rose-500'},
+  {m:[[1,0],[1,1]],c:'bg-purple-500'},
+  {m:[[1,1,1],[0,1,0]],c:'bg-indigo-500'}
+];
+let bbGridData=[],bbTray=[],bbSel=-1,bbScoreVal=0,bbOver=false;
+const getBBScores=()=>JSON.parse(localStorage.getItem('bg_bb_scores')||'{}');
+const setBBScores=o=>localStorage.setItem('bg_bb_scores',JSON.stringify(o));
+function hasRealID(){return !isGuestUser&&!!curUser;}
+function saveBBScoreIfID(sc){
+  if(!hasRealID()||sc<=0)return;
+  const map=getBBScores(),prev=map[curUser]||0;
+  if(sc>prev){map[curUser]=sc;setBBScores(map);}
+}
+function renderBBBoards(){
+  const list=Object.entries(getBBScores()).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const html=list.length?list.map(([nm,sc],i)=>'<div class="flex justify-between bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800"><span>#'+(i+1)+' <b class="text-emerald-300">'+nm+'</b></span><b class="text-amber-300">'+sc+' แต้ม</b></div>').join(''):'<div class="text-slate-400 text-center py-1">ยังไม่มีคะแนนของบัญชี ID ในเครื่องนี้</div>';
+  if(typeof bbLeaderboard!=='undefined')bbLeaderboard.innerHTML=html;
+  if(typeof bbGameBoard!=='undefined')bbGameBoard.innerHTML=html;
+  if(hasRealID()){
+    const best=(getBBScores()[curUser]||0);
+    bbBest.textContent=best+' แต้ม';
+    bbSaveNote.textContent='ID "'+curUser+'" • คะแนนสูงสุดจะถูกบันทึกและจัดอันดับอัตโนมัติ';
+  }else{
+    bbBest.textContent='ไม่บันทึก';
+    bbSaveNote.textContent='โหมดเล่นทันที (ไม่มี ID) • ไม่บันทึกคะแนนและไม่ขึ้นอันดับ';
+  }
+}
+function makeBBTray(){return [0,1,2].map(()=>{const s=BB_SHAPES[Math.floor(Math.random()*BB_SHAPES.length)];return {m:s.m,c:s.c,used:false};});}
+function startBlockBlast(){hideAllScreens();bbGame.classList.remove('hidden');resetBlockBlast();}
+function resetBlockBlast(){
+  bbGridData=Array.from({length:8},()=>Array(8).fill(''));
+  bbTray=makeBBTray();bbSel=0;bbScoreVal=0;bbOver=false;
+  bbMsg.textContent='เลือกบล็อกด้านล่าง แล้วจิ้มช่องบนกระดาน';
+  drawBlockBlast();
+}
+function canPlaceBB(m,sr,sc){
+  for(let r=0;r<m.length;r++)for(let c=0;c<m[0].length;c++)if(m[r][c]){
+    const tr=sr+r,tc=sc+c;
+    if(tr<0||tr>=8||tc<0||tc>=8||bbGridData[tr][tc])return false;
+  }
+  return true;
+}
+function hasAnyBBMove(){
+  for(let i=0;i<bbTray.length;i++){
+    const it=bbTray[i];if(it.used)continue;
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(canPlaceBB(it.m,r,c))return true;
+  }
+  return false;
+}
+function placeBBAt(sr,sc){
+  if(bbOver||bbSel<0||!bbTray[bbSel]||bbTray[bbSel].used)return;
+  const it=bbTray[bbSel];
+  if(!canPlaceBB(it.m,sr,sc)){bbMsg.textContent='วางบล็อกตรงนี้ไม่ได้ ลองจิ้มช่องอื่นครับ';return;}
+  let placedCells=0;
+  for(let r=0;r<it.m.length;r++)for(let c=0;c<it.m[0].length;c++)if(it.m[r][c]){bbGridData[sr+r][sc+c]=it.c;placedCells++;}
+  it.used=true;
+  const fullRows=[],fullCols=[];
+  for(let r=0;r<8;r++)if(bbGridData[r].every(v=>!!v))fullRows.push(r);
+  for(let c=0;c<8;c++)if(bbGridData.every(row=>!!row[c]))fullCols.push(c);
+  fullRows.forEach(r=>{for(let c=0;c<8;c++)bbGridData[r][c]='';});
+  fullCols.forEach(c=>{for(let r=0;r<8;r++)bbGridData[r][c]='';});
+  const lines=fullRows.length+fullCols.length;
+  bbScoreVal+=placedCells+(lines*10)+(lines>1?lines*10:0);
+  if(bbTray.every(x=>x.used))bbTray=makeBBTray();
+  const nextAvail=bbTray.findIndex(x=>!x.used);
+  bbSel=nextAvail;
+  if(!hasAnyBBMove()){
+    bbOver=true;
+    saveBBScoreIfID(bbScoreVal);
+    bbMsg.textContent=hasRealID()?('จบเกม! บันทึกคะแนน '+bbScoreVal+' แต้มให้ ID "'+curUser+'" แล้ว'):('จบเกม! ได้ '+bbScoreVal+' แต้ม (โหมดเล่นทันทีไม่บันทึก)');
+  }else{
+    bbMsg.textContent=lines?('ล้างได้ '+lines+' แถว! ได้คะแนนเพิ่ม'):'วางบล็อกแล้ว เลือกชิ้นถัดไปได้เลย';
+  }
+  drawBlockBlast();
+}
+function drawBlockBlast(){
+  bbScore.textContent=String(bbScoreVal);
+  renderBBBoards();
+  bbGrid.innerHTML='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const cell=document.createElement('button');
+    cell.className='bb-cell '+(bbGridData[r][c]||'bg-slate-800/80');
+    cell.onclick=()=>placeBBAt(r,c);
+    bbGrid.appendChild(cell);
+  }
+  bbTray.innerHTML='';
+  bbTray.forEach((it,idx)=>{
+    const card=document.createElement('button');
+    card.className='p-2 rounded-xl border flex items-center justify-center min-h-[68px] '+(it.used?'bg-slate-900/40 border-slate-800 opacity-30':(idx===bbSel?'bg-indigo-950 border-amber-400':'bg-slate-900 border-slate-800'));
+    card.disabled=it.used||bbOver;
+    card.onclick=()=>{bbSel=idx;drawBlockBlast();};
+    const mini=document.createElement('div');
+    mini.className='bb-mini';
+    mini.style.gridTemplateColumns='repeat('+it.m[0].length+',11px)';
+    it.m.forEach(row=>row.forEach(v=>{const sq=document.createElement('div');sq.className='bb-mini-cell '+(v?it.c:'bg-transparent');mini.appendChild(sq);}));
+    card.appendChild(mini);bbTray.appendChild(card);
+  });
 }
 
 let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false,usedWords=new Set();
