@@ -440,6 +440,10 @@ function getMoves(r,c){
   else{const ds=[];if('RQ'.includes(p.t))ds.push([-1,0],[1,0],[0,-1],[0,1]);if('BQ'.includes(p.t))ds.push([-1,-1],[-1,1],[1,-1],[1,1]);for(const[dr,dc]of ds){let s=1;while(add(r+dr*s,c+dc*s))s++;}}
   return out;
 }
+function hasKing(side){
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===side&&b[r][c].t==='K')return true;
+  return false;
+}
 function step(from,m){
   huffs=[];
   const hadCaps=(gameType==='checkers'&&rule==='huff'&&!m.cap)?allCaps(turn):[];
@@ -452,7 +456,14 @@ function step(from,m){
   if(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7)))p.k=1;
   if(gameType==='chess'&&p.t==='P'&&(m.to.r===0||m.to.r===7))p.t='Q';
   if(hadCaps.length)huffs=hadCaps.map(x=>(x.r===from.r&&x.c===from.c)?{r:m.to.r,c:m.to.c}:x);
-  sel=null;moves=[];turn=turn==='w'?'b':'w';
+  sel=null;moves=[];const nextTurn=turn==='w'?'b':'w';
+  if(gameType==='chess'&&!hasKing(nextTurn)){
+    over=true;
+    const winMsg='🏆 '+(turn==='w'?outsideName():('บอท ('+diffLabel()+')'))+' กินราชาและชนะแล้ว!';
+    draw(); setTurnText(winMsg); sync(winMsg);
+    return;
+  }
+  turn=nextTurn;
   let any=false; for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===turn&&getMoves(r,c).length)any=true;
   if(!any)over=true;
   draw(); const msg=over?'🏆 ชนะแล้ว!':undefined; setTurnText(msg); sync(msg||'');
