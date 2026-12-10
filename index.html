@@ -237,45 +237,44 @@ function bot(){
   if(!all.length)return; const caps=all.filter(x=>x.m.cap); const pool=caps.length?caps:all;
   const pick=pool[Math.floor(Math.random()*pool.length)]; step(pick.from,pick.m);
 }
-  let pc=1,pl=[],wt=0,wc=[],wRem=15,wEnd=false;
+  let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false;
 const TH_OK=/^[ก-ฮะ-ูเ-ไ็่้๊๋์]$/;
+const TH_WORDS=new Set(['กา','กาก','กาง','กาด','กาน','กาบ','กาม','กาย','กาล','กาว','กิน','กิ่ง','กิด','กิ่ว','กู้','เก่ง','เกด','เก็บ','เกรง','เกลา','เกลือ','เกาะ','โกง','โกน','โกหก','ไกล','ไก่','ขา','ขาด','ขาย','ข่าว','ขิง','ขี่','ขุด','ไข่','ขอ','ของ','ขอบคุณ','ขน','ขยัน','ขวา','เข้า','เขียน','คบ','คน','ครบ','ครั้ง','คราว','คลื่น','ความ','คอ','คอย','คำ','คิด','คืน','คุณ','คู่','เค็ม','โค้ง','ใคร','งง','ง่วง','งู','เงา','เงิน','ง่าย','จม','จรด','จริง','จวน','จอด','จอง','จอม','จังหวะ','จับ','จำ','จิต','จีบ','จูบ','เจ็ด','เจ็บ','เจริญ','ใจ','ชง','ชน','ชม','ช่วย','ชวน','ช่อ','ชอบ','ช้าง','ช้า','ชิ้น','ชีวา','ชุก','ชู','เชิญ','เช้า','โชค','ใช่','ซน','ซ่อม','ซอย','ซัก','ซ้ำ','ซิ่ง','ซื้อ','ซุ้ม','ดง','ดนตรี','ดม','ดอก','ดอย','ดัง','ดัน','ดำ','ดิน','ดี','ดู','เด็ด','เดิน','เดือน','โด่ง','โดย','ใด','ตก','ตบ','ตรง','ตรวจ','ตรอก','ตลก','ตอก','ตอน','ตอง','ตั้ง','ตัว','ตา','ต้าน','ติด','ตื่น','ตี','ตุ๊กตา','ตูน','เต้น','เต็ม','เต่า','โต','ใต้','ถก','ถนน','ถ่ม','ถอย','ถั่ว','ถ่าน','ถ่าย','ถ้ำ','ถิ่น','ถึง','ถุง','ถูก','เถียง','แถว','ไถ','ทก','ทด','ทน','ทม','ทรง','ทราย','ทลวง','ทอ','ทอง','ท่อน','ทัก','ทัพ','ทำ','ที','ทุก','ทุน','ทูน','เท','เท้า','ไทย','นก','นน','นรก','นอน','นอก','นั่ง','นับ','นำ','นิ่ง','นิทาน','นิ้ว','นึก','นูน','เนย','เน้น','น้อย','ใน','บง','บด','บน','บรม','บวก','บอก','บอด','บ่อน','บ่อย','บัง','บัด','บาน','บาท','บ้าน','บิน','บีบ','บุ้ง','บุญ','เบื่อ','เบา','แบก','ใบ','ปฐม','ปน','ปรบ','ปลวก','ปลา','ปลุก','ปอก','ปอง','ปัด','ปั้น','ป่า','ป้าย','ปิ่น','ปืน','ปู','เป็ด','เป็น','เปิด','เปียก','ไป','ผง','ผล','ผลไม้','ผอม','ผัด','ผัน','ผ่าน','ผ่า','ผูก','เผ็ด','เผา','แผ่','ไผ่','ฝน','ฝัน','ฝาก','ฝ้าย','ฝูง','พก','พนัน','พบ','พรม','พรหม','พรุ่ง','พล','พลอย','พอ','พ่อ','พัง','พัน','พาย','พ่าย','พี่','พุทธ','พูด','เพชร','เพิ่ง','เพิ่ม','เพียบ','เพื่อ','แพ้','โพรง','ไพเราะ','ฟอง','ฟัก','ฟัน','ฟาง','ฟิต','ฟื้น','ฟู','ไฟ','มงคล','มด','มนต์','มวย','มอง','มอด','มัด','มัน','มา','ม้า','มี','มุก','มุด','มุม','มืด','มือ','เมฆ','เมือง','เมื่อ','แม่','ไม้','ยก','ยง','ยด','ยม','ยย','ยวง','ยอด','ยอน','ย่อง','ยัด','ยัน','ยาว','ย้าย','ยิง','ยิน','ยิ้ม','ยื่น','ยุ่ง','ยุติ','ยู่','เย็น','แย่','ใย','รก','รบ','รถ','ร่ม','รอย','รอง','ร้อน','รัก','รั้ง','รับ','ราก','ราง','ร้าน','ร่าย','ริม','รีบ','รุ่ง','รู้','เร็ว','แรง','ไร่','ลง','ลบ','ลม','ลวก','ลวง','ลวด','ลอย','ลอง','ล่อง','ลัด','ลั่น','ลับ','ลา','ลาก','ลาน','ลาย','ล่า','ลิ้น','ลิง','ลึก','ลืม','ลูบ','เล็ง','เล่น','เล็บ','เลิศ','เลี้ยว','โล่','โลภ','ไล่','วง','วน','วอน','วัง','วัน','วาง','ว่า','ว่าย','วิ่ง','วิญญาณ','วุ่น','วูบ','เวลา','เวียน','ไว้','ศพ','ศึก','ศูนย์','ศรัทธา','เศร้า','สงบ','สงสัย','สด','สน','สนิม','สม','สมอง','ส้ม','สวม','สอง','ส่อง','สัด','สั้น','สาม','สาย','ส่าย','สิบ','สิงห์','สี','สุข','สู้','เสือ','แสง','ใส่','หก','หน','หนวก','หนอน','หนอง','หนัง','หนาว','หน้า','หนี','หนู','หนึ่ง','หมด','หมวก','หมอ','หมัด','หมา','หมาย','หม่น','หวัง','หว่าน','หัว','ห่าง','ห้าม','หิว','หีบ','หุบ','หู','ห่ม','ห่อ','ห้อย','ใหญ่','ใหม่','ให้','อก','อด','อนาคต','อบ','อวย','ออม','ออก','อ้อน','อัด','อัน','อาย','อ้าย','อ่าว','อิง','อิ่ม','อี','อุ่น','อุ้ม','อูฐ','เอก','เอียง','เอ๊ะ','โอ๋','เอา','ไอ']);
+
 function setPC(n){pc=n;[1,2,3,4].forEach(i=>document.getElementById('pc'+i).className='py-1.5 rounded-lg text-xs font-bold '+(i===n?'bg-emerald-600':'bg-slate-800'));}
 function showWordScreen(){lobby.classList.add('hidden');game.classList.add('hidden');wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':'LOCAL');}
-
-function startWordLocal(){
-  mode='local'; pl=[];
-  for(let i=0;i<pc;i++)pl.push({name:'คน '+(i+1),hp:3,bot:false});
-  if(pc===1)pl.push({name:'บอท',hp:3,bot:true});
-  wEnd=false; showWordScreen(); newRound('เริ่มเกม! คนละ 3 หัวใจ');
-}
-function startWordOnlineHost(){
-  mode='online';
-  pl=[{name:'ผู้สร้างห้อง',hp:3,bot:false},{name:'ผู้เข้าห้อง',hp:3,bot:false}];
-  wEnd=false; showWordScreen(); newRound('เชื่อมต่อห้องสำเร็จ! เริ่มต่อคำ');
-}
+function startWordLocal(){mode='local';pl=[];for(let i=0;i<pc;i++)pl.push({name:'คน '+(i+1),hp:3,bot:false});if(pc===1)pl.push({name:'บอท',hp:3,bot:true});wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกม! คนละ 3 หัวใจ');}
+function startWordOnlineHost(){mode='online';pl=[{name:'ผู้สร้างห้อง',hp:3,bot:false},{name:'ผู้เข้าห้อง',hp:3,bot:false}];wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เชื่อมต่อห้องสำเร็จ! เริ่มต่อคำ');}
 function restartWord(){if(mode==='online'){if(isHost)startWordOnlineHost();}else startWordLocal();}
 function nextAlive(from){for(let s=1;s<=pl.length;s++){const i=(from+s)%pl.length;if(pl[i].hp>0)return i;}return -1;}
-function newRound(msg){
-  const st=['ก','ค','จ','ด','ต','น','บ','ป','ม','ล','ส','อ'];
-  wc=[st[Math.floor(Math.random()*st.length)]]; wt=nextAlive(-1); wRem=15; wEnd=false;
-  wMsg.textContent=msg; drawWord(); syncWord(msg); startClk(); runWBot();
+
+function syncWordState(msg){
+  if(mode==='online'&&isHost&&conn&&conn.open){
+    conn.send({t:'w',pl,wt,wStart,wWord,wRem,wEnd,msg});
+  }
 }
+
+function dealPrompt(msg){
+  const st=['ก','ค','จ','ด','ต','น','บ','ป','ม','ล','ส','อ'];
+  wStart=st[Math.floor(Math.random()*st.length)]; wWord=''; wRem=15; wEnd=false;
+  wMsg.textContent=msg; drawWord(); syncWordState(msg); startClk(); runWBot();
+}
+
 function startClk(){
   clearInterval(wTimer); if(wEnd)return; wRem=15; wClk.textContent='⏱ '+wRem+'s';
   wTimer=setInterval(()=>{
     if(wEnd)return clearInterval(wTimer); wRem--; wClk.textContent='⏱ '+wRem+'s';
-    if(mode==='online'&&isHost)syncWord(wMsg.textContent);
+    if(mode==='online'&&isHost)syncWordState(wMsg.textContent);
     if(wRem<=0){
-      clearInterval(wTimer);
-      if(mode==='online'&&!isHost)return;
+      clearInterval(wTimer); if(mode==='online'&&!isHost)return;
       pl[wt].hp=Math.max(0,pl[wt].hp-1);
       afterLoss('⏰ หมดเวลา! '+pl[wt].name+' เสีย 1 หัวใจ');
     }
   },1000);
 }
-const TH_WORDS=new Set(['กา','กาก','กาง','กาด','กาน','กาบ','กาม','กาย','กาล','กาว','กิน','กิ่ง','กิด','กิ่ว','กู้','เก่ง','เกด','เก็บ','เกรง','เกลา','เกลือ','เกาะ','โกง','โกน','โกหก','ไกล','ไก่','ขา','ขาด','ขาย','ข่าว','ขิง','ขี่','ขุด','ไข่','ขอ','ของ','ขอบคุณ','ขน','ขยัน','ขวา','เข้า','เขียน','คบ','คน','ครบ','ครั้ง','คราว','คลื่น','ความ','คอ','คอย','คำ','คิด','คืน','คุณ','คู่','เค็ม','โค้ง','ใคร','งง','ง่วง','งู','เงา','เงิน','ง่าย','จม','จรด','จริง','จวน','จอด','จอง','จอม','จังหวะ','จับ','จำ','จิต','จีบ','จูบ','เจ็ด','เจ็บ','เจริญ','ใจ','ชง','ชน','ชม','ช่วย','ชวน','ช่อ','ชอบ','ช้าง','ช้า','ชิ้น','ชีวา','ชุก','ชู','เชิญ','เช้า','โชค','ใช่','ซน','ซ่อม','ซอย','ซัก','ซ้ำ','ซิ่ง','ซื้อ','ซุ้ม','ดง','ดนตรี','ดม','ดอก','ดอย','ดัง','ดัน','ดำ','ดิน','ดี','ดู','เด็ด','เดิน','เดือน','โด่ง','โดย','ใด','ตก','ตบ','ตรง','ตรวจ','ตรอก','ตลก','ตอก','ตอน','ตอง','ตั้ง','ตัว','ตา','ต้าน','ติด','ตื่น','ตี','ตุ๊กตา','ตูน','เต้น','เต็ม','เต่า','โต','ใต้','ถก','ถนน','ถ่ม','ถอย','ถั่ว','ถ่าน','ถ่าย','ถ้ำ','ถิ่น','ถึง','ถุง','ถูก','เถียง','แถว','ไถ','ทก','ทด','ทน','ทม','ทรง','ทราย','ทลวง','ทอ','ทอง','ท่อน','ทัก','ทัพ','ทำ','ที','ทุก','ทุน','ทูน','เท','เท้า','ไทย','นก','นน','นรก','นอน','นอก','นั่ง','นับ','นำ','นิ่ง','นิทาน','นิ้ว','นึก','นูน','เนย','เน้น','น้อย','ใน','บง','บด','บน','บรม','บวก','บอก','บอด','บ่อน','บ่อย','บัง','บัด','บาน','บาท','บ้าน','บิน','บีบ','บุ้ง','บุญ','เบื่อ','เบา','แบก','ใบ','ปฐม','ปน','ปรบ','ปลวก','ปลา','ปลุก','ปอก','ปอง','ปัด','ปั้น','ป่า','ป้าย','ปิ่น','ปืน','ปู','เป็ด','เป็น','เปิด','เปียก','ไป','ผง','ผล','ผลไม้','ผอม','ผัด','ผัน','ผ่าน','ผ่า','ผูก','เผ็ด','เผา','แผ่','ไผ่','ฝน','ฝัน','ฝาก','ฝ้าย','ฝูง','พก','พนัน','พบ','พรม','พรหม','พรุ่ง','พล','พลอย','พอ','พ่อ','พัง','พัน','พาย','พ่าย','พี่','พุทธ','พูด','เพชร','เพิ่ง','เพิ่ม','เพียบ','เพื่อ','แพ้','โพรง','ไพเราะ','ฟอง','ฟัก','ฟัน','ฟาง','ฟิต','ฟื้น','ฟู','ไฟ','มงคล','มด','มนต์','มวย','มอง','มอด','มัด','มัน','มา','ม้า','มี','มุก','มุด','มุม','มืด','มือ','เมฆ','เมือง','เมื่อ','แม่','ไม้','ยก','ยง','ยด','ยม','ยย','ยวง','ยอด','ยอน','ย่อง','ยัด','ยัน','ยาว','ย้าย','ยิง','ยิน','ยิ้ม','ยื่น','ยุ่ง','ยุติ','ยู่','เย็น','แย่','ใย','รก','รบ','รถ','ร่ม','รอย','รอง','ร้อน','รัก','รั้ง','รับ','ราก','ราง','ร้าน','ร่าย','ริม','รีบ','รุ่ง','รู้','เร็ว','แรง','ไร่','ลง','ลบ','ลม','ลวก','ลวง','ลวด','ลอย','ลอง','ล่อง','ลัด','ลั่น','ลับ','ลา','ลาก','ลาน','ลาย','ล่า','ลิ้น','ลิง','ลึก','ลืม','ลูบ','เล็ง','เล่น','เล็บ','เลิศ','เลี้ยว','โล่','โลภ','ไล่','วง','วน','วอน','วัง','วัน','วาง','ว่า','ว่าย','วิ่ง','วิญญาณ','วุ่น','วูบ','เวลา','เวียน','ไว้','ศพ','ศึก','ศูนย์','ศรัทธา','เศร้า','สงบ','สงสัย','สด','สน','สนิม','สม','สมอง','ส้ม','สวม','สอง','ส่อง','สัด','สั้น','สาม','สาย','ส่าย','สิบ','สิงห์','สี','สุข','สู้','เสือ','แสง','ใส่','หก','หน','หนวก','หนอน','หนอง','หนัง','หนาว','หน้า','หนี','หนู','หนึ่ง','หมด','หมวก','หมอ','หมัด','หมา','หมาย','หม่น','หวัง','หว่าน','หัว','ห่าง','ห้าม','หิว','หีบ','หุบ','หู','ห่ม','ห่อ','ห้อย','ใหญ่','ใหม่','ให้','อก','อด','อนาคต','อบ','อวย','ออม','ออก','อ้อน','อัด','อัน','อาย','อ้าย','อ่าว','อิง','อิ่ม','อี','อุ่น','อุ้ม','อูฐ','เอก','เอียง','เอ๊ะ','โอ๋','เอา','ไอ']);
+
 async function hasMeaning(word){
-  if(word.length<2)return false;
+  if(word.length<2||!word.startsWith(wStart))return false;
   if(TH_WORDS.has(word))return true;
   try{
     const r=await fetch('https://th.wiktionary.org/api/rest_v1/page/summary/'+encodeURIComponent(word));
@@ -283,53 +282,54 @@ async function hasMeaning(word){
   }catch(_){}
   return false;
 }
+
 async function addCh(){
   if(wEnd)return;
-  const ch=wCh.value.trim(); wCh.value='';
-  if(!ch||!TH_OK.test(ch)){wMsg.textContent='เติมตัวอักษรหรือสระไทย 1 ตัว';return;}
+  const raw=wCh.value.trim(); wCh.value='';
+  if(!raw||![...raw].every(c=>TH_OK.test(c))){wMsg.textContent='กรอกคำภาษาไทยที่ขึ้นต้นด้วย "'+wStart+'"';return;}
+  const candidate=raw.startsWith(wStart)?raw:(wStart+raw);
   if(mode==='online'){
-    const myIdx=isHost?0:1;
-    if(wt!==myIdx)return;
-    if(isHost)await applyWordChar(ch,0);
-    else if(conn&&conn.open)conn.send({t:'w_ch',ch,fromIdx:1});
+    const myIdx=isHost?0:1; if(wt!==myIdx)return;
+    if(isHost)await applyWordAnswer(candidate,0);
+    else if(conn&&conn.open)conn.send({t:'w_ans',word:candidate,fromIdx:1});
     return;
   }
   if(pl[wt].bot)return;
-  await applyWordChar(ch,wt);
+  await applyWordAnswer(candidate,wt);
 }
-async function applyWordChar(ch,actorIdx){
+
+async function applyWordAnswer(candidate,actorIdx){
   if(wEnd||actorIdx!==wt||!pl[wt]||pl[wt].hp<=0)return;
-  const nw=wc.join('')+ch; clearInterval(wTimer); wc.push(ch); drawWord();
-  if(!(await hasMeaning(nw))){
+  clearInterval(wTimer); wWord=candidate; drawWord();
+  if(!(await hasMeaning(candidate))){
     pl[wt].hp=Math.max(0,pl[wt].hp-1);
-    afterLoss('❌ "'+nw+'" ไม่มีความหมาย! '+pl[wt].name+' เสีย 1 หัวใจ');
+    afterLoss('❌ "'+candidate+'" ไม่ผ่าน! '+pl[wt].name+' เสีย 1 หัวใจ');
     return;
   }
-  wt=nextAlive(wt);
-  const msg='✅ ได้คำว่า "'+nw+'"';
-  wMsg.textContent=msg; drawWord(); syncWord(msg); startClk(); runWBot();
+  const passedName=pl[wt].name; wt=nextAlive(wt);
+  dealPrompt('✅ '+passedName+' ตอบ "'+candidate+'" ผ่าน! ถึงตา '+pl[wt].name);
 }
+
 function runWBot(){
   if(mode==='online'||wEnd||!pl[wt]||!pl[wt].bot||pl[wt].hp<=0)return;
   setTimeout(async()=>{
     if(wEnd||!pl[wt].bot)return;
-    const pool=['า','ิ','ี','ู','เ','แ','โ','ไ','ก','ง','น','ม','ย','ว','ร','ล','ด','ต','บ','ป','ส','ห'];
-    const ch=pool[Math.floor(Math.random()*pool.length)];
-    await applyWordChar(ch,wt);
-  },700);
+    const pool=[...TH_WORDS].filter(w=>w.startsWith(wStart));
+    const pick=pool.length?(Math.random()<0.8?pool[Math.floor(Math.random()*pool.length)]:wStart+'มั่ว'):wStart+'ซซ';
+    await applyWordAnswer(pick,wt);
+  },800);
 }
+
 function afterLoss(reason){
   const alive=pl.filter(x=>x.hp>0);
   if(alive.length<=1){
     wEnd=true; clearInterval(wTimer); drawWord();
     const m=reason+' • 🏆 ชนะ: '+(alive[0]?alive[0].name:'-');
-    wMsg.textContent=m; syncWord(m); return;
+    wMsg.textContent=m; syncWordState(m); return;
   }
-  wt=nextAlive(wt); drawWord();
-  const m=reason+' • เริ่มคำใหม่!';
-  wMsg.textContent=m; syncWord(m);
-  setTimeout(()=>newRound('เริ่มคำใหม่!'),800);
+  wt=nextAlive(wt); dealPrompt(reason+' • ถึงตา '+pl[wt].name);
 }
+
 function drawWord(){
   pBar.innerHTML='';
   pl.forEach((p,i)=>{
@@ -338,13 +338,36 @@ function drawWord(){
     d.innerHTML='<div class="font-bold">'+(p.hp<=0?'💀 ':'')+p.name+'</div><div>'+'❤️'.repeat(p.hp)+'🖤'.repeat(Math.max(0,3-p.hp))+'</div>';
     pBar.appendChild(d);
   });
-  wTiles.innerHTML=''; wc.forEach(c=>{const t=document.createElement('div');t.className='tl';t.textContent=c;wTiles.appendChild(t);});
-  wTurn.textContent=wEnd?'จบเกม':('ตาของ: '+(pl[wt]?pl[wt].name:'-'));
+  wTiles.innerHTML='';
+  const disp=(wWord||wStart).split('');
+  disp.forEach(c=>{const t=document.createElement('div');t.className='tl';t.textContent=c;wTiles.appendChild(t);});
+  wTurn.textContent=wEnd?'จบเกม':('ตาของ: '+(pl[wt]?pl[wt].name:'-')+' • ตัวขึ้นต้น "'+wStart+'"');
   wClk.textContent='⏱ '+wRem+'s';
   const myTurn=(mode==='online')?(wt===(isHost?0:1)):(!pl[wt]||!pl[wt].bot);
   const act=!wEnd&&pl[wt]&&pl[wt].hp>0&&myTurn;
   wCh.disabled=!act; wBtn.disabled=!act;
+  wCh.placeholder='พิมพ์คำที่ขึ้นต้นด้วย "'+wStart+'"...';
 }
+
+(function attachWordPeerSync(){
+  if(typeof bindConn!=='function')return;
+  const prevBind=bindConn;
+  window.bindConn=function(){
+    prevBind();
+    if(!conn)return;
+    conn.on('data',d=>{
+      if(d&&d.t==='w'){
+        gameType='word'; mode='online';
+        pl=d.pl||pl; wt=d.wt??wt; wStart=d.wStart??wStart; wWord=d.wWord??wWord;
+        wRem=d.wRem??wRem; wEnd=!!d.wEnd;
+        showWordScreen(); drawWord(); wMsg.textContent=d.msg||'';
+      }
+      if(d&&d.t==='w_ans'&&isHost){
+        applyWordAnswer(d.word,d.fromIdx);
+      }
+    });
+  };
+})();
 </script>
 </body>
 </html>
