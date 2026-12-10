@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หมากรุก & หมากฮอส</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+.g8{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1}
+.c{position:relative;display:flex;align-items:center;justify-content:center;user-select:none;cursor:pointer}
+.l{background:#e2e8f0}.d{background:#475569}.sel{background:#f59e0b!important}.hf{box-shadow:inset 0 0 0 4px #ef4444;background:rgba(239,68,68,.45)}
+.dot{width:30%;height:30%;border-radius:9999px;background:#10b981;pointer-events:none}
+.ring{position:absolute;inset:10%;border-radius:9999px;border:3px solid #ef4444;pointer-events:none}
+.pw{width:76%;height:76%;border-radius:9999px;background:#fff;border:2px solid #94a3b8;color:#0f172a;display:flex;align-items:center;justify-content:center;font-weight:700}
+.pr{width:76%;height:76%;border-radius:9999px;background:#dc2626;border:2px solid #7f1d1d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+</style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen p-3 flex flex-col items-center">
+<div id="lobby" class="w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <h1 class="font-bold text-lg text-center">♟️ หมากรุก & หมากฮอส</h1>
+  <div class="grid grid-cols-2 gap-2">
+    <button id="gCk" onclick="setGame('checkers')" class="p-2.5 rounded-xl bg-indigo-600 font-semibold text-sm">หมากฮอส</button>
+    <button id="gCh" onclick="setGame('chess')" class="p-2.5 rounded-xl bg-slate-800 font-semibold text-sm">หมากรุกสากล</button>
+  </div>
+  <div id="ruleBox" class="grid grid-cols-2 gap-2">
+    <button id="rHf" onclick="setRule('huff')" class="p-2 rounded-xl bg-amber-600 text-xs font-bold">🦵 โหมดหักขา</button>
+    <button id="rNm" onclick="setRule('normal')" class="p-2 rounded-xl bg-slate-800 text-xs">🛡️ โหมดปกติ</button>
+  </div>
+  <button onclick="makeRoom()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">+ สร้างห้องออนไลน์</button>
+  <div id="roomBox" class="hidden text-center bg-slate-950 p-2.5 rounded-xl">
+    <div class="text-xs text-slate-400">รหัสห้อง:</div>
+    <div id="codeOut" class="text-xl font-bold text-amber-400 tracking-widest"></div>
+    <div id="waitTxt" class="text-xs text-indigo-300">รอคนเข้า...</div>
+  </div>
+  <div class="flex gap-2">
+    <input id="codeIn" maxlength="5" placeholder="รหัสห้อง..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase">
+    <button onclick="joinRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-sm">เข้าห้อง</button>
+  </div>
+  <div class="grid grid-cols-2 gap-2 pt-1">
+    <button onclick="startLocal('local')" class="py-2.5 rounded-xl bg-slate-800 text-sm font-semibold">👥 2 คนเครื่องเดียว</button>
+    <button onclick="startLocal('ai')" class="py-2.5 rounded-xl bg-slate-800 text-sm font-semibold">🤖 เล่นกับบอท</button>
+  </div>
+</div>
+
+<div id="game" class="hidden w-full max-w-md space-y-2.5">
+  <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+    <button onclick="goLobby()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">← ออก</button>
+    <span id="infoTxt" class="text-xs font-bold text-indigo-300"></span>
+    <button onclick="resetBoard()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">เริ่มใหม่</button>
+  </div>
+  <div id="huffBar" class="hidden flex justify-between items-center bg-red-950 border border-red-500 p-2.5 rounded-xl">
+    <span class="text-xs text-red-200 font-bold">🦵 อีกฝ่ายลืมกิน!</span>
+    <button onclick="doHuff()" class="px-3 py-1 bg-red-600 rounded-lg text-xs font-bold">หักขาเลย!</button>
+  </div>
+  <div id="turnTxt" class="text-center text-xs bg-slate-900 py-1.5 rounded-lg border border-slate-800"></div>
+  <div id="board" class="g8 w-full rounded-xl overflow-hidden border-4 border-slate-800"></div>
+</div>
+
+<script>
+const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
+let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false,peer=null,conn=null,isHost=false;
+
+function setGame(g){gameType=g;gCk.className='p-2.5 rounded-xl font-semibold text-sm '+(g==='checkers'?'bg-indigo-600':'bg-slate-800');gCh.className='p-2.5 rounded-xl font-semibold text-sm '+(g==='chess'?'bg-indigo-600':'bg-slate-800');ruleBox.classList.toggle('hidden',g!=='checkers');}
+function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
+
+function makeRoom(){
+  if(peer)peer.destroy(); isHost=true; mySide='w';
+  const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+  roomBox.classList.remove('hidden'); codeOut.textContent=code; waitTxt.textContent='กำลังสร้างห้อง...';
+  peer=new Peer('bg-'+code);
+  peer.on('open',()=>waitTxt.textContent='รอคู่แข่งกรอกรหัส...');
+  peer.on('connection',c=>{conn=c;bindConn();});
+}
+function joinRoom(){
+  const code=codeIn.value.trim().toUpperCase(); if(!code)return;
+  if(peer)peer.destroy(); isHost=false; mySide='b';
+  peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect('bg-'+code,{reliable:true});bindConn();});
+}
+function bindConn(){
+  conn.on('open',()=>{mode='online';if(isHost){resetBoard();openGame();sync();}});
+  conn.on('data',d=>{
+    if(d.t==='s'){gameType=d.g;rule=d.r;b=d.b;turn=d.turn;huffs=d.h||[];over=d.o;sel=null;moves=[];if(game.classList.contains('hidden'))openGame();draw();setTurnText(d.m);}
+    if(d.t==='x'){resetBoard();draw();setTurnText();}
+  });
+}
+function sync(m=''){if(mode==='online'&&conn&&conn.open)conn.send({t:'s',g:gameType,r:rule,b,turn,h:huffs,o:over,m});}
+
+function startLocal(m){mode=m;mySide='w';resetBoard();openGame();}
+function openGame(){lobby.classList.add('hidden');game.classList.remove('hidden');infoTxt.textContent=(gameType==='chess'?'หมากรุกสากล':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+mode.toUpperCase();draw();setTurnText();}
+function goLobby(){if(peer){peer.destroy();peer=null;}game.classList.add('hidden');lobby.classList.remove('hidden');roomBox.classList.add('hidden');}
+
+function resetBoard(){
+  turn='w';sel=null;moves=[];huffs=[];over=false;huffBar.classList.add('hidden');
+  b=Array.from({length:8},()=>Array(8).fill(null));
+  if(gameType==='checkers'){
+    for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)b[r][c]={s:'b',k:0};
+    for(let r=5;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2)b[r][c]={s:'w',k:0};
+  }else{
+    const br=['R','N','B','Q','K','B','N','R'];
+    for(let c=0;c<8;c++){b[0][c]={s:'b',t:br[c]};b[1][c]={s:'b',t:'P'};b[6][c]={s:'w',t:'P'};b[7][c]={s:'w',t:br[c]};}
+  }
+}
+
+function draw(){
+  board.innerHTML=''; const flip=(mode==='online'&&mySide==='b');
+  for(let i=0;i<64;i++){
+    let r=Math.floor(i/8),c=i%8; if(flip){r=7-r;c=7-c;}
+    const el=document.createElement('div');
+    el.className='c '+((r+c)%2?'d':'l');
+    if(sel&&sel.r===r&&sel.c===c)el.classList.add('sel');
+    if(huffs.some(x=>x.r===r&&x.c===c))el.classList.add('hf');
+    const p=b[r][c];
+    if(p){
+      if(gameType==='checkers'){const d=document.createElement('div');d.className=p.s==='w'?'pw':'pr';d.textContent=p.k?'👑':'';el.appendChild(d);}
+      else{const sp=document.createElement('span');sp.className='text-2xl '+(p.s==='w'?'text-white drop-shadow':'text-slate-950');sp.textContent=GLY[p.s+p.t];el.appendChild(sp);}
+    }
+    const mv=moves.find(m=>m.to.r===r&&m.to.c===c);
+    if(mv){const mk=document.createElement('div');mk.className=mv.cap?'ring':'dot';el.appendChild(mk);}
+    el.onclick=()=>tap(r,c); board.appendChild(el);
+  }
+}
+
+function setTurnText(m){
+  const mine=(mode==='local')||(mode==='ai'&&turn==='w')||(mode==='online'&&turn===mySide);
+  huffBar.classList.toggle('hidden',!(gameType==='checkers'&&rule==='huff'&&huffs.length>0&&mine&&!over));
+  turnTxt.textContent=m||(over?'จบเกม!':(mine?'ตาของคุณ ('+(turn==='w'?'ขาว':'แดง/ดำ')+')':'รออีกฝ่าย...'));
+}
+
+function tap(r,c){
+  if(over)return;
+  if((mode==='ai'&&turn!=='w')||(mode==='online'&&turn!==mySide))return;
+  if(gameType==='checkers'&&rule==='huff'&&huffs.some(x=>x.r===r&&x.c===c)){b[r][c]=null;huffs=[];draw();setTurnText('🦵 หักขาแล้ว!');sync('🦵 หักขาแล้ว!');return;}
+  const hit=moves.find(m=>m.to.r===r&&m.to.c===c);
+  if(hit&&sel){step(sel,hit);return;}
+  const p=b[r][c];
+  if(p&&p.s===turn){
+    const ms=getMoves(r,c);
+    if(gameType==='checkers'&&rule==='normal'&&allCaps(turn).length>0&&!ms.some(x=>x.cap)){turnTxt.textContent='⚠️ โหมดปกติต้องกิน!';return;}
+    sel={r,c};moves=ms;draw();
+  }else{sel=null;moves=[];draw();}
+}
+
+const ok=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function allCaps(s){const res=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===s){const m=getMoves(r,c).filter(x=>x.cap);if(m.length)res.push({r,c});}return res;}
+
+function getMoves(r,c){
+  const p=b[r][c]; if(!p)return[]; const out=[];
+  if(gameType==='checkers'){
+    const dirs=[[-1,-1],[-1,1],[1,-1],[1,1]];
+    if(!p.k){
+      const f=p.s==='w'?-1:1;
+      for(const[dr,dc]of dirs)if(dr===f){
+        if(ok(r+dr,c+dc)&&!b[r+dr][c+dc])out.push({to:{r:r+dr,c:c+dc},cap:null});
+        if(ok(r+dr*2,c+dc*2)&&b[r+dr][c+dc]&&b[r+dr][c+dc].s!==p.s&&!b[r+dr*2][c+dc*2])out.push({to:{r:r+dr*2,c:c+dc*2},cap:{r:r+dr,c:c+dc}});
+      }
+    }else{
+      for(const[dr,dc]of dirs){let s=1,en=null;while(ok(r+dr*s,c+dc*s)){const t=b[r+dr*s][c+dc*s];if(!t)out.push({to:{r:r+dr*s,c:c+dc*s},cap:en});else if(t.s===p.s)break;else{if(en)break;en={r:r+dr*s,c:c+dc*s};}s++;}}
+    }
+    return(rule==='normal'&&out.some(x=>x.cap))?out.filter(x=>x.cap):out;
+  }
+  const en=p.s==='w'?'b':'w';
+  const add=(tr,tc)=>{if(!ok(tr,tc))return 0;if(!b[tr][tc]){out.push({to:{r:tr,c:tc},cap:null});return 1;}if(b[tr][tc].s===en)out.push({to:{r:tr,c:tc},cap:{r:tr,c:tc}});return 0;};
+  if(p.t==='P'){const d=p.s==='w'?-1:1;if(ok(r+d,c)&&!b[r+d][c]){out.push({to:{r:r+d,c},cap:null});if((r===(p.s==='w'?6:1))&&!b[r+d*2][c])out.push({to:{r:r+d*2,c},cap:null});}for(const dc of[-1,1])if(ok(r+d,c+dc)&&b[r+d][c+dc]&&b[r+d][c+dc].s===en)out.push({to:{r:r+d,c:c+dc},cap:{r:r+d,c:c+dc}});}
+  else if(p.t==='N')for(const[dr,dc]of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc);
+  else if(p.t==='K')for(const[dr,dc]of[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]])add(r+dr,c+dc);
+  else{const ds=[];if('RQ'.includes(p.t))ds.push([-1,0],[1,0],[0,-1],[0,1]);if('BQ'.includes(p.t))ds.push([-1,-1],[-1,1],[1,-1],[1,1]);for(const[dr,dc]of ds){let s=1;while(add(r+dr*s,c+dc*s))s++;}}
+  return out;
+}
+
+function step(from,m){
+  huffs=[];
+  const hadCaps=(gameType==='checkers'&&rule==='huff'&&!m.cap)?allCaps(turn):[];
+  const p=b[from.r][from.c];
+  b[m.to.r][m.to.c]=p; b[from.r][from.c]=null;
+  if(m.cap)b[m.cap.r][m.cap.c]=null;
+  if(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7)))p.k=1;
+  if(gameType==='chess'&&p.t==='P'&&(m.to.r===0||m.to.r===7))p.t='Q';
+  if(hadCaps.length)huffs=hadCaps.map(x=>(x.r===from.r&&x.c===from.c)?{r:m.to.r,c:m.to.c}:x);
+
+  sel=null;moves=[];turn=turn==='w'?'b':'w';
+  let any=false;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===turn&&getMoves(r,c).length)any=true;
+  if(!any){over=true;}
+  draw();
+  const msg=over?'🏆 ชนะแล้ว!':undefined;
+  setTurnText(msg); sync(msg||'');
+  if(!over&&mode==='ai'&&turn==='b')setTimeout(bot,450);
+}
+
+function doHuff(){const x=huffs[0];if(!x)return;b[x.r][x.c]=null;huffs=[];draw();setTurnText('🦵 หักขาแล้ว!');sync('🦵 หักขาแล้ว!');}
+
+function bot(){
+  if(over||turn!=='b')return;
+  if(gameType==='checkers'&&rule==='huff'&&huffs.length){const x=huffs[0];b[x.r][x.c]=null;huffs=[];draw();setTurnText('🤖 บอทหักขา!');setTimeout(bot,450);return;}
+  const all=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s==='b')getMoves(r,c).forEach(m=>all.push({from:{r,c},m}));
+  if(!all.length)return;
+  const caps=all.filter(x=>x.m.cap);
+  const pool=caps.length?caps:all;
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  step(pick.from,pick.m);
+}
+</script>
+</body>
+  </html>
