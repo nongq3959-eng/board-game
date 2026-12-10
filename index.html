@@ -249,11 +249,11 @@
     <div class="text-xs text-slate-400 mb-1.5">ไพ่ในมือคุณ:</div>
     <div id="unoHand" class="flex flex-wrap gap-1.5"></div>
   </div>
-</div>
-<script>
+  </div>
+      <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 const GAME_TH={checkers:'หมากฮอส',chess:'หมากรุก',word:'ต่อคำ',xo:'XO',rps:'เป่ายิ้งฉุบ',hangman:'Hangman',uno:'UNO'};
-let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium',roomMode='public',pubServers=[];
+let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium',roomMode='public',pubServers=[],pubPollTimer=null;
 function loadAccs(){try{return JSON.parse(localStorage.getItem('bg_accs')||'{}');}catch(_){return{};}}
 function saveAccs(o){localStorage.setItem('bg_accs',JSON.stringify(o));}
 function loadRemCred(){try{return JSON.parse(localStorage.getItem('bg_rem_cred')||'null');}catch(_){return null;}}
@@ -277,7 +277,7 @@ function setAuthTab(m){
 function enterLobby(name,asGuest){
   curUser=name; isGuestUser=!!asGuest; curUserTxt.textContent=name;
   authBox.classList.add('hidden'); lobby.classList.remove('hidden');
-  refreshPubServers();
+  startPubPolling();
 }
 function submitAuth(){
   const name=accName.value.trim(), pass=accPass.value;
@@ -298,7 +298,7 @@ function submitAuth(){
   }
 }
 function playGuest(){enterLobby('ผู้เยี่ยมชม',true);}
-function logoutAcc(){curUser=null; isGuestUser=false; goLobby(); lobby.classList.add('hidden'); authBox.classList.remove('hidden'); renderSavedAccs(); applyRemCred();}
+function logoutAcc(){stopPubPolling();curUser=null; isGuestUser=false; goLobby(); lobby.classList.add('hidden'); authBox.classList.remove('hidden'); renderSavedAccs(); applyRemCred();}
 renderSavedAccs(); applyRemCred();
 
 function setBotDiff(d){
@@ -315,7 +315,8 @@ function setRoomMode(m){
   mPriv.className='p-2 rounded-xl text-xs font-bold '+(m==='private'?'bg-indigo-600':'bg-slate-800');
   publicBox.classList.toggle('hidden',m!=='public');
   privateBox.classList.toggle('hidden',m!=='private');
-  if(m==='public')refreshPubServers();
+  if(m==='public')startPubPolling();
+  else stopPubPolling();
 }
 
 function outsideName(){return isGuestUser?'ผู้เยี่ยมชม':(curUser||'ผู้เยี่ยมชม');}
@@ -326,8 +327,8 @@ function renderRoomMembers(){
   roomMembers.textContent=cnt?('รายชื่อในห้อง: '+roomNames.join(' • ')):'';
 }
 
-/* === รายการ Server สาธารณะที่เปิดอยู่ (กดเล่นได้) === */
-const PUB_SLOTS=[1,2,3,4];
+/* === รายการ Server สาธารณะที่เปิดอยู่ (สแกนพร้อมกัน + ออโต้) === */
+const PUB_SLOTS=[1,2,3];
 function pubSlotId(g,slot){return 'bobpet-ps-'+g+'-s'+slot;}
 function renderPubServerList(){
   if(!pubServers.length){
@@ -341,64 +342,70 @@ function renderPubServerList(){
     +'</div>'
   )).join('');
 }
+function startPubPolling(){
+  stopPubPolling();
+  refreshPubServers();
+  pubPollTimer=setInterval(()=>{
+    if(!lobby.classList.contains('hidden')&&roomMode==='public'&&!conn){
+      refreshPubServers();
+    }
+  },4000);
+}
+function stopPubPolling(){
+  if(pubPollTimer){clearInterval(pubPollTimer);pubPollTimer=null;}
+}
 function refreshPubServers(){
   if(lobby.classList.contains('hidden'))return;
-  pubScanState.textContent='กำลังเช็ก...';
+  pubScanState.textContent='กำลังสแกน...';
   const probe=new Peer();
-  const found=[];
+  const foundMap=new Map();
   let done=false;
   const finish=()=>{
     if(done)return; done=true;
-    pubServers=found;
+    pubServers=[...foundMap.values()];
     renderPubServerList();
-    pubScanState.textContent='พบ '+found.length+' Server';
+    pubScanState.textContent='พบ '+pubServers.length+' Server';
     try{probe.destroy();}catch(_){}
   };
   probe.on('open',()=>{
-    const targets=[];
     Object.keys(GAME_TH).forEach(g=>{
       PUB_SLOTS.forEach(slot=>{
-        targets.push({peerId:pubSlotId(g,slot),game:g,gameLabel:GAME_TH[g],slot});
+        const peerId=pubSlotId(g,slot);
+        if(peer&&peer.id===peerId)return;
+        try{
+          const c=probe.connect(peerId,{reliable:false});
+          const tmr=setTimeout(()=>{try{c.close();}catch(_){}},1500);
+          c.on('open',()=>{
+            try{c.send({t:'ping_pub'});}catch(_){}
+          });
+          c.on('data',d=>{
+            if(d&&d.t==='pub_info'){
+              clearTimeout(tmr);
+              foundMap.set(peerId,{
+                peerId,
+                game:d.game||g,
+                gameLabel:d.gameLabel||GAME_TH[g],
+                hostName:d.hostName||('ผู้เปิด #'+slot)
+              });
+              pubServers=[...foundMap.values()];
+              renderPubServerList();
+              pubScanState.textContent='พบ '+pubServers.length+' Server';
+              try{c.close();}catch(_){}
+            }
+          });
+          c.on('error',()=>{clearTimeout(tmr);});
+        }catch(_){}
       });
     });
-    let idx=0;
-    const checkNext=()=>{
-      if(done||idx>=targets.length){finish();return;}
-      const t=targets[idx++];
-      let settled=false;
-      const c=probe.connect(t.peerId,{reliable:false});
-      const timer=setTimeout(()=>{
-        if(settled)return; settled=true;
-        try{c.close();}catch(_){}
-        checkNext();
-      },320);
-      c.on('open',()=>{
-        if(settled)return;
-        try{c.send({t:'ping_pub'});}catch(_){}
-      });
-      c.on('data',d=>{
-        if(settled)return;
-        if(d&&d.t==='pub_info'){
-          settled=true; clearTimeout(timer);
-          found.push({peerId:t.peerId,game:d.game||t.game,gameLabel:d.gameLabel||t.gameLabel,hostName:d.hostName||('ผู้เปิด #'+t.slot)});
-          try{c.close();}catch(_){}
-          checkNext();
-        }
-      });
-      c.on('error',()=>{
-        if(settled)return; settled=true; clearTimeout(timer);
-        checkNext();
-      });
-    };
-    checkNext();
-    setTimeout(finish,2600);
+    setTimeout(finish,1750);
   });
   probe.on('error',finish);
 }
 function attachPubInfoHandler(p,hostName){
   p.on('connection',c=>{
     c.on('data',d=>{
-      if(d&&d.t==='ping_pub'){
+      if(!d)return;
+      if(d.t==='ping_pub'){
         try{c.send({t:'pub_info',game:gameType,gameLabel:GAME_TH[gameType]||gameType,hostName});}catch(_){}
       }else{
         conn=c; bindConn();
@@ -555,7 +562,7 @@ function openGame(){
   infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+(mode==='ai'?('บอท:'+diffLabel()):mode.toUpperCase());
   draw();setTurnText();
 }
-function goLobby(){clearInterval(wTimer);if(peer){peer.destroy();peer=null;}hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');pubStatus.textContent='';refreshPubServers();}
+function goLobby(){clearInterval(wTimer);if(peer){peer.destroy();peer=null;}conn=null;hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');pubStatus.textContent='';startPubPolling();}
 
 /* === หมากรุก & หมากฮอส === */
 function resetBoard(){
@@ -816,8 +823,8 @@ function checkRPS(){
   else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;rpsResult.textContent='🎉 ชนะรอบนี้!';}
   else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 แพ้รอบนี้!');}
   renderRPSScore();
-  }
-  /* === เกม Hangman === */
+        }
+        /* === เกม Hangman === */
 const HM_WORDS=[
   {w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'ORANGE',h:'ผลไม้'},{w:'MANGO',h:'ผลไม้'},
   {w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'DOLPHIN',h:'สัตว์'},{w:'PENGUIN',h:'สัตว์'},
