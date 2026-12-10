@@ -232,14 +232,16 @@
   </div>
   <div id="bbSaveNote" class="text-[11px] text-center text-slate-300"></div>
   <div id="bbGrid" class="g8 w-full rounded-xl overflow-hidden border-4 border-slate-800 bg-slate-950 p-1 gap-1"></div>
-  <div id="bbMsg" class="text-xs text-center font-bold text-amber-300 min-h-[18px]">เลือกบล็อกด้านล่าง แล้วจิ้มช่องบนกระดาน</div>
-  <div id="bbTray" class="grid grid-cols-3 gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800"></div>
+  <div id="bbMsg" class="text-xs text-center font-bold text-amber-300 min-h-[18px]">ลากบล็อกมาวางบนกระดาน หรือแตะบล็อกแล้วจิ้มช่อง</div>
+  <div id="bbTray" class="grid grid-cols-3 gap-2.5 bg-slate-950 p-3 rounded-xl border border-slate-800 min-h-[92px]"></div>
   <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1">
     <div class="text-[11px] font-bold text-amber-300">🏆 จัดอันดับคะแนนสูงสุด (เฉพาะ ID)</div>
     <div id="bbGameBoard" class="space-y-1 text-xs"></div>
   </div>
-  </div>
-  <script>
+</div>
+
+<div id="bbDragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2 opacity-90 drop-shadow-2xl"></div>
+<script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium';
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false;
@@ -586,7 +588,7 @@ function drawUNO(){
   (st.hands[idx]||[]).forEach((c,i)=>{const okC=!st.over&&st.turn===idx&&canPlayUNO(c,st.top),btn=document.createElement('button');btn.className='ucard '+(UNO_BG[c.c]||'bg-slate-700')+(okC?' ring-2 ring-amber-300':' opacity-75');btn.textContent=c.v;btn.onclick=()=>unoPlayAction(i);unoHand.appendChild(btn);});
 }
 
-/* Block Blast + บันทึกและจัดอันดับเฉพาะ ID (เล่นทันทีไม่มี ID ไม่บันทึก) */
+/* Block Blast ลากวางได้จริง (Drag & Drop) + แตะวาง + บันทึกเฉพาะ ID */
 const BB_SHAPES=[
   {m:[[1]],c:'bg-amber-400'},
   {m:[[1,1]],c:'bg-emerald-500'},
@@ -597,7 +599,7 @@ const BB_SHAPES=[
   {m:[[1,0],[1,1]],c:'bg-purple-500'},
   {m:[[1,1,1],[0,1,0]],c:'bg-indigo-500'}
 ];
-let bbGridData=[],bbTray=[],bbSel=-1,bbScoreVal=0,bbOver=false;
+let bbGridData=[],bbTray=[],bbSel=0,bbScoreVal=0,bbOver=false,bbDraggingIdx=-1,bbHoverTarget=null;
 const getBBScores=()=>JSON.parse(localStorage.getItem('bg_bb_scores')||'{}');
 const setBBScores=o=>localStorage.setItem('bg_bb_scores',JSON.stringify(o));
 function hasRealID(){return !isGuestUser&&!!curUser;}
@@ -624,8 +626,9 @@ function makeBBTray(){return [0,1,2].map(()=>{const s=BB_SHAPES[Math.floor(Math.
 function startBlockBlast(){hideAllScreens();bbGame.classList.remove('hidden');resetBlockBlast();}
 function resetBlockBlast(){
   bbGridData=Array.from({length:8},()=>Array(8).fill(''));
-  bbTray=makeBBTray();bbSel=0;bbScoreVal=0;bbOver=false;
-  bbMsg.textContent='เลือกบล็อกด้านล่าง แล้วจิ้มช่องบนกระดาน';
+  bbTray=makeBBTray();bbSel=0;bbScoreVal=0;bbOver=false;bbDraggingIdx=-1;bbHoverTarget=null;
+  bbDragGhost.classList.add('hidden');
+  bbMsg.textContent='ลากบล็อกมาวางบนกระดาน หรือแตะบล็อกแล้วจิ้มช่อง';
   drawBlockBlast();
 }
 function canPlaceBB(m,sr,sc){
@@ -642,10 +645,11 @@ function hasAnyBBMove(){
   }
   return false;
 }
-function placeBBAt(sr,sc){
-  if(bbOver||bbSel<0||!bbTray[bbSel]||bbTray[bbSel].used)return;
-  const it=bbTray[bbSel];
-  if(!canPlaceBB(it.m,sr,sc)){bbMsg.textContent='วางบล็อกตรงนี้ไม่ได้ ลองจิ้มช่องอื่นครับ';return;}
+function placeBBAt(sr,sc,pieceIdx){
+  const idx=(typeof pieceIdx==='number'&&pieceIdx>=0)?pieceIdx:bbSel;
+  if(bbOver||idx<0||!bbTray[idx]||bbTray[idx].used)return false;
+  const it=bbTray[idx];
+  if(!canPlaceBB(it.m,sr,sc)){bbMsg.textContent='วางบล็อกตรงนี้ไม่ได้ ลองลากไปช่องอื่นครับ';return false;}
   let placedCells=0;
   for(let r=0;r<it.m.length;r++)for(let c=0;c<it.m[0].length;c++)if(it.m[r][c]){bbGridData[sr+r][sc+c]=it.c;placedCells++;}
   it.used=true;
@@ -656,38 +660,95 @@ function placeBBAt(sr,sc){
   fullCols.forEach(c=>{for(let r=0;r<8;r++)bbGridData[r][c]='';});
   const lines=fullRows.length+fullCols.length;
   bbScoreVal+=placedCells+(lines*10)+(lines>1?lines*10:0);
+  if(hasRealID())saveBBScoreIfID(bbScoreVal);
   if(bbTray.every(x=>x.used))bbTray=makeBBTray();
-  const nextAvail=bbTray.findIndex(x=>!x.used);
-  bbSel=nextAvail;
+  bbSel=bbTray.findIndex(x=>!x.used);
   if(!hasAnyBBMove()){
     bbOver=true;
     saveBBScoreIfID(bbScoreVal);
     bbMsg.textContent=hasRealID()?('จบเกม! บันทึกคะแนน '+bbScoreVal+' แต้มให้ ID "'+curUser+'" แล้ว'):('จบเกม! ได้ '+bbScoreVal+' แต้ม (โหมดเล่นทันทีไม่บันทึก)');
   }else{
-    bbMsg.textContent=lines?('ล้างได้ '+lines+' แถว! ได้คะแนนเพิ่ม'):'วางบล็อกแล้ว เลือกชิ้นถัดไปได้เลย';
+    bbMsg.textContent=lines?('ล้างได้ '+lines+' แถว! ได้คะแนนเพิ่ม'):'วางบล็อกแล้ว! ลากชิ้นถัดไปได้เลย';
   }
   drawBlockBlast();
+  return true;
 }
+function findBBGridCellFromPoint(x,y){
+  const rect=bbGrid.getBoundingClientRect();
+  if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
+  const col=Math.min(7,Math.max(0,Math.floor(((x-rect.left)/rect.width)*8)));
+  const row=Math.min(7,Math.max(0,Math.floor(((y-rect.top)/rect.height)*8)));
+  return {r:row,c:col};
+}
+function updateDragGhost(x,y,it){
+  bbDragGhost.classList.remove('hidden');
+  bbDragGhost.style.left=x+'px';
+  bbDragGhost.style.top=(y-28)+'px';
+  bbDragGhost.innerHTML='';
+  const grid=document.createElement('div');
+  grid.style.display='grid';
+  grid.style.gap='3px';
+  grid.style.gridTemplateColumns='repeat('+it.m[0].length+',22px)';
+  it.m.forEach(row=>row.forEach(v=>{
+    const sq=document.createElement('div');
+    sq.style.width='22px';sq.style.height='22px';sq.style.borderRadius='4px';
+    sq.className=v?(it.c+' border border-white/40'):'bg-transparent';
+    grid.appendChild(sq);
+  }));
+  bbDragGhost.appendChild(grid);
+}
+window.addEventListener('pointermove',ev=>{
+  if(bbDraggingIdx<0||!bbTray[bbDraggingIdx]||bbTray[bbDraggingIdx].used)return;
+  updateDragGhost(ev.clientX,ev.clientY,bbTray[bbDraggingIdx]);
+  const pt=findBBGridCellFromPoint(ev.clientX,ev.clientY);
+  const nextHover=pt?{r:pt.r,c:pt.c,ok:canPlaceBB(bbTray[bbDraggingIdx].m,pt.r,pt.c)}:null;
+  if(JSON.stringify(nextHover)!==JSON.stringify(bbHoverTarget)){bbHoverTarget=nextHover;drawBlockBlast();}
+});
+window.addEventListener('pointerup',ev=>{
+  if(bbDraggingIdx<0)return;
+  const dragIdx=bbDraggingIdx;
+  const pt=findBBGridCellFromPoint(ev.clientX,ev.clientY);
+  bbDraggingIdx=-1;bbHoverTarget=null;
+  bbDragGhost.classList.add('hidden');
+  if(pt){placeBBAt(pt.r,pt.c,dragIdx);}
+  else{drawBlockBlast();}
+});
 function drawBlockBlast(){
   bbScore.textContent=String(bbScoreVal);
   renderBBBoards();
   bbGrid.innerHTML='';
+  const activeIdx=(bbDraggingIdx>=0)?bbDraggingIdx:bbSel;
+  const activePiece=(activeIdx>=0&&bbTray[activeIdx]&&!bbTray[activeIdx].used)?bbTray[activeIdx]:null;
+  const previewSet=new Set();
+  if(activePiece&&bbHoverTarget&&bbHoverTarget.ok){
+    for(let r=0;r<activePiece.m.length;r++)for(let c=0;c<activePiece.m[0].length;c++)if(activePiece.m[r][c])previewSet.add((bbHoverTarget.r+r)+','+(bbHoverTarget.c+c));
+  }
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const cell=document.createElement('button');
-    cell.className='bb-cell '+(bbGridData[r][c]||'bg-slate-800/80');
-    cell.onclick=()=>placeBBAt(r,c);
+    const isPrev=previewSet.has(r+','+c);
+    cell.className='bb-cell '+(bbGridData[r][c]||(isPrev?(activePiece.c+' opacity-55 ring-2 ring-white'):'bg-slate-800/80'));
+    cell.onclick=()=>{if(bbDraggingIdx<0)placeBBAt(r,c,bbSel);};
     bbGrid.appendChild(cell);
   }
   bbTray.innerHTML='';
   bbTray.forEach((it,idx)=>{
-    const card=document.createElement('button');
-    card.className='p-2 rounded-xl border flex items-center justify-center min-h-[68px] '+(it.used?'bg-slate-900/40 border-slate-800 opacity-30':(idx===bbSel?'bg-indigo-950 border-amber-400':'bg-slate-900 border-slate-800'));
-    card.disabled=it.used||bbOver;
-    card.onclick=()=>{bbSel=idx;drawBlockBlast();};
+    const card=document.createElement('div');
+    card.style.touchAction='none';
+    card.className='p-2 rounded-xl border flex items-center justify-center min-h-[72px] select-none cursor-grab '+(it.used?'bg-slate-900/40 border-slate-800 opacity-25 pointer-events-none':(idx===activeIdx?'bg-indigo-950 border-amber-400':'bg-slate-900 border-slate-800'));
+    if(!it.used&&!bbOver){
+      card.onpointerdown=ev=>{
+        ev.preventDefault();
+        bbSel=idx;bbDraggingIdx=idx;
+        const pt=findBBGridCellFromPoint(ev.clientX,ev.clientY);
+        bbHoverTarget=pt?{r:pt.r,c:pt.c,ok:canPlaceBB(it.m,pt.r,pt.c)}:null;
+        updateDragGhost(ev.clientX,ev.clientY,it);
+        drawBlockBlast();
+      };
+    }
     const mini=document.createElement('div');
     mini.className='bb-mini';
-    mini.style.gridTemplateColumns='repeat('+it.m[0].length+',11px)';
-    it.m.forEach(row=>row.forEach(v=>{const sq=document.createElement('div');sq.className='bb-mini-cell '+(v?it.c:'bg-transparent');mini.appendChild(sq);}));
+    mini.style.gridTemplateColumns='repeat('+it.m[0].length+',14px)';
+    it.m.forEach(row=>row.forEach(v=>{const sq=document.createElement('div');sq.style.width='14px';sq.style.height='14px';sq.className='bb-mini-cell '+(v?it.c:'bg-transparent');mini.appendChild(sq);}));
     card.appendChild(mini);bbTray.appendChild(card);
   });
 }
