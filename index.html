@@ -140,7 +140,6 @@
   <button id="rpsBotBtn" onclick="startRPS('ai')" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">🤖 เล่นเป่ายิ้งฉุบกับบอท</button>
   <button id="singleLocalBtn" onclick="startSingleLocal()" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">▶ เล่นบนเครื่องนี้</button>
 </div>
-
 <!-- หมากรุก / หมากฮอส -->
 <div id="game" class="hidden w-full max-w-md space-y-2.5">
   <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-xl border border-slate-800">
@@ -251,7 +250,6 @@
     <div id="unoHand" class="flex flex-wrap gap-1.5"></div>
   </div>
 </div>
-
 <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 const GAME_TH={checkers:'หมากฮอส',chess:'หมากรุก',word:'ต่อคำ',xo:'XO',rps:'เป่ายิ้งฉุบ',hangman:'Hangman',uno:'UNO'};
@@ -727,7 +725,8 @@ function drawXO(msg){
     xoGrid.appendChild(btn);
   });
 }
-if(xoOver||xoB[i])return;
+function tapXO(i){
+  if(xoOver||xoB[i])return;
   const myMark=isHost?'X':'O';
   if((mode==='ai'&&xoTurn!=='X')||(mode==='online'&&xoTurn!==myMark))return;
   xoB[i]=xoTurn;
