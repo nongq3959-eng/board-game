@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Games</title>
+<title>Bobpet</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -14,12 +14,16 @@
 .pw,.pr{width:72%;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
 .pw{background:#fff;border:2px solid #94a3b8;color:#0f172a}.pr{background:#dc2626;border:2px solid #7f1d1d;color:#fff}
 .tl{min-width:42px;height:48px;padding:0 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#1e293b;border:2px solid #475569;color:#fbbf24}
+.ucard{min-width:56px;height:78px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.35)}
 </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-3 flex flex-col items-center">
 
 <div id="authBox" class="w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
-  <h1 class="font-bold text-lg text-center">🔐 บัญชีผู้เล่น</h1>
+  <div class="text-center space-y-0.5">
+    <div class="text-2xl font-extrabold tracking-wide text-amber-400">Bobpet</div>
+    <h1 class="font-bold text-sm text-slate-300">🔐 สร้างบัญชี / เข้าสู่ระบบ</h1>
+  </div>
   <div class="grid grid-cols-2 gap-2">
     <button id="tabLogin" onclick="setAuthTab('login')" class="p-2 rounded-xl bg-indigo-600 text-xs font-bold">เข้าสู่ระบบ ID</button>
     <button id="tabReg" onclick="setAuthTab('reg')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">สร้าง ID ใหม่</button>
@@ -29,7 +33,7 @@
     <input id="accPass" type="password" placeholder="รหัสผ่าน..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
   </div>
   <button id="authSubmitBtn" onclick="submitAuth()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">เข้าสู่ระบบ</button>
-  <button onclick="playGuest()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm text-amber-300">⚡ เข้าเล่นเลย (ไม่ต้องมี ID)</button>
+  <button onclick="playGuest()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm text-amber-300">⚡ เข้าเล่นเลย</button>
   <div id="authMsg" class="text-xs text-center text-rose-300 min-h-[18px]"></div>
   <div id="savedList" class="text-[11px] text-slate-400 bg-slate-950 p-2.5 rounded-xl border border-slate-800"></div>
 </div>
@@ -39,7 +43,6 @@
     <span class="text-xs text-slate-300">ผู้เล่น: <b id="curUserTxt" class="text-emerald-400"></b></span>
     <button onclick="logoutAcc()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs text-rose-300">เปลี่ยน ID</button>
   </div>
-  <h1 class="font-bold text-lg text-center">🎮 ศูนย์รวมเกม</h1>
   <div class="grid grid-cols-3 gap-2">
     <button id="gCk" onclick="setGame('checkers')" class="p-2 rounded-xl bg-indigo-600 text-xs font-bold">หมากฮอส</button>
     <button id="gCh" onclick="setGame('chess')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">หมากรุก</button>
@@ -47,6 +50,7 @@
     <button id="gXo" onclick="setGame('xo')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">⭕❌ XO</button>
     <button id="gRps" onclick="setGame('rps')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">✊ เป่ายิ้งฉุบ</button>
     <button id="gHm" onclick="setGame('hangman')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">🪢 Hangman</button>
+    <button id="gUno" onclick="setGame('uno')" class="col-span-3 p-2 rounded-xl bg-slate-800 text-xs font-bold">🃏 UNO</button>
   </div>
 
   <div id="ruleBox" class="grid grid-cols-2 gap-2">
@@ -65,10 +69,11 @@
   </div>
 
   <button onclick="makeRoom()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">+ สร้างห้องออนไลน์</button>
-  <div id="roomBox" class="hidden text-center bg-slate-950 p-2.5 rounded-xl">
+  <div id="roomBox" class="hidden text-center bg-slate-950 p-2.5 rounded-xl space-y-1">
     <div class="text-xs text-slate-400">รหัสห้อง:</div>
     <div id="codeOut" class="text-xl font-bold text-amber-400 tracking-widest"></div>
     <div id="waitTxt" class="text-xs text-indigo-300">รอคนเข้า...</div>
+    <div id="roomMembers" class="text-xs text-emerald-300 font-semibold"></div>
   </div>
 
   <div class="flex gap-2">
@@ -142,7 +147,7 @@
   <div id="rpsScore" class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-950 p-2 rounded-xl border border-slate-800"></div>
   <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center space-y-2">
     <div class="grid grid-cols-2 gap-2 items-center">
-      <div><div class="text-xs text-slate-400">ฝั่งเรา</div><div id="rpsMyPick" class="text-4xl py-2">❓</div></div>
+      <div><div id="rpsMyLabel" class="text-xs text-slate-400">ฝั่งเรา</div><div id="rpsMyPick" class="text-4xl py-2">❓</div></div>
       <div><div id="rpsOpLabel" class="text-xs text-slate-400">คู่แข่ง</div><div id="rpsOpPick" class="text-4xl py-2">❓</div></div>
     </div>
     <div id="rpsResult" class="text-sm font-bold text-amber-300">เลือกออกอาวุธเลย!</div>
@@ -173,9 +178,31 @@
   <div id="hmKeys" class="grid grid-cols-7 gap-1.5"></div>
 </div>
 
+<!-- เกม UNO -->
+<div id="unoGame" class="hidden w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <div class="flex justify-between items-center">
+    <button onclick="goLobby()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">← ออก</button>
+    <span id="unoTitle" class="text-xs font-bold text-amber-400">🃏 UNO</span>
+    <button onclick="resetUNO()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">เริ่มใหม่</button>
+  </div>
+  <div id="unoPlayers" class="grid grid-cols-2 gap-2 text-xs"></div>
+  <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center space-y-2">
+    <div id="unoTurn" class="text-xs font-bold text-emerald-400"></div>
+    <div class="flex items-center justify-center gap-4 py-1">
+      <button onclick="unoDrawAction()" class="ucard bg-slate-800 text-amber-300 text-xs px-2">จั่วการ์ด</button>
+      <div id="unoTopCard" class="ucard text-white"></div>
+    </div>
+    <div id="unoMsg" class="text-xs text-slate-300"></div>
+  </div>
+  <div>
+    <div class="text-xs text-slate-400 mb-1.5">ไพ่ในมือคุณ:</div>
+    <div id="unoHand" class="flex flex-wrap gap-1.5"></div>
+  </div>
+</div>
+
 <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
-let authMode='login',curUser=null;
+let authMode='login',curUser=null,isGuestUser=false,roomNames=[];
 function loadAccs(){try{return JSON.parse(localStorage.getItem('bg_accs')||'{}');}catch(_){return{};}}
 function saveAccs(o){localStorage.setItem('bg_accs',JSON.stringify(o));}
 function renderSavedAccs(){
@@ -189,7 +216,10 @@ function setAuthTab(m){
   authSubmitBtn.textContent=m==='login'?'เข้าสู่ระบบ':'สร้าง ID และบันทึก';
   authSubmitBtn.className='w-full py-2.5 rounded-xl font-bold text-sm '+(m==='login'?'bg-indigo-600':'bg-emerald-600');
 }
-function enterLobby(name){curUser=name; curUserTxt.textContent=name; authBox.classList.add('hidden'); lobby.classList.remove('hidden');}
+function enterLobby(name,asGuest){
+  curUser=name; isGuestUser=!!asGuest; curUserTxt.textContent=name;
+  authBox.classList.add('hidden'); lobby.classList.remove('hidden');
+}
 function submitAuth(){
   const name=accName.value.trim(), pass=accPass.value;
   if(!name||!pass){authMsg.textContent='กรุณากรอกทั้งชื่อและรหัสผ่าน';return;}
@@ -197,57 +227,75 @@ function submitAuth(){
   if(authMode==='reg'){
     if(accs[name]){authMsg.textContent='มีชื่อ ID "'+name+'" อยู่แล้ว ลองเปลี่ยนชื่อหรือเข้าสู่ระบบ';return;}
     accs[name]={pass}; saveAccs(accs); renderSavedAccs();
-    accPass.value=''; authMsg.textContent=''; enterLobby(name);
+    accPass.value=''; authMsg.textContent=''; enterLobby(name,false);
   }else{
     if(!accs[name]){authMsg.textContent='ไม่พบ ID ชื่อ "'+name+'" ในเครื่องนี้';return;}
     if(accs[name].pass!==pass){authMsg.textContent='รหัสผ่านไม่ถูกต้อง';return;}
-    accPass.value=''; authMsg.textContent=''; enterLobby(name);
+    accPass.value=''; authMsg.textContent=''; enterLobby(name,false);
   }
 }
-function playGuest(){enterLobby('ผู้เล่นทั่วไป');}
-function logoutAcc(){curUser=null; goLobby(); lobby.classList.add('hidden'); authBox.classList.remove('hidden'); renderSavedAccs();}
+function playGuest(){enterLobby('คนที่ 1',true);}
+function logoutAcc(){curUser=null; isGuestUser=false; goLobby(); lobby.classList.add('hidden'); authBox.classList.remove('hidden'); renderSavedAccs();}
+function guestSlotName(slotIdx){
+  const idx=Math.min(4,Math.max(1,slotIdx));
+  return isGuestUser?('คนที่ '+idx):(curUser||('คนที่ '+idx));
+}
+function renderRoomMembers(){
+  if(!roomNames.length){roomMembers.textContent='';return;}
+  roomMembers.textContent='ผู้เล่นในห้อง: '+roomNames.join(' • ');
+}
 renderSavedAccs();
 
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false,peer=null,conn=null,isHost=false,wTimer=null;
 
-function hideAllScreens(){[authBox,lobby,game,wordGame,xoGame,rpsGame,hmGame].forEach(el=>el.classList.add('hidden'));}
+function hideAllScreens(){[authBox,lobby,game,wordGame,xoGame,rpsGame,hmGame,unoGame].forEach(el=>el.classList.add('hidden'));}
 
 function setGame(g){
   gameType=g;
-  const map={checkers:gCk,chess:gCh,word:gWd,xo:gXo,rps:gRps,hangman:gHm};
+  const map={checkers:gCk,chess:gCh,word:gWd,xo:gXo,rps:gRps,hangman:gHm,uno:gUno};
   Object.entries(map).forEach(([k,btn])=>btn.className='p-2 rounded-xl text-xs font-bold '+(k===g?'bg-indigo-600':'bg-slate-800'));
   ruleBox.classList.toggle('hidden',g!=='checkers');
   wordOpts.classList.toggle('hidden',g!=='word');
   const twoMode=(g==='checkers'||g==='chess'||g==='xo');
   localBtns.classList.toggle('hidden',!twoMode);
   rpsBotBtn.classList.toggle('hidden',g!=='rps');
-  singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman');
+  singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman'&&g!=='uno');
 }
 function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
 
 function makeRoom(){
   if(peer)peer.destroy(); isHost=true; mySide='w';
+  roomNames=[guestSlotName(1)];
   const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  roomBox.classList.remove('hidden'); codeOut.textContent=code; waitTxt.textContent='กำลังสร้างห้อง...';
-  peer=new Peer('bg-'+code); peer.on('open',()=>waitTxt.textContent='รอคู่แข่ง...'); peer.on('connection',c=>{conn=c;bindConn();});
+  roomBox.classList.remove('hidden'); codeOut.textContent=code; waitTxt.textContent='กำลังสร้างห้อง...'; renderRoomMembers();
+  peer=new Peer('bg-'+code);
+  peer.on('open',()=>waitTxt.textContent='รอคนเข้า...');
+  peer.on('connection',c=>{conn=c;bindConn();});
 }
 function joinRoom(){
   const code=codeIn.value.trim().toUpperCase(); if(!code)return;
   if(peer)peer.destroy(); isHost=false; mySide='b';
-  peer=new Peer(); peer.on('open',()=>{conn=peer.connect('bg-'+code,{reliable:true});bindConn();});
+  peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect('bg-'+code,{reliable:true});bindConn();});
 }
 function bindConn(){
   conn.on('open',()=>{
     mode='online';
+    const joinerName=guestSlotName(2);
+    conn.send({t:'hello',name:joinerName});
     if(isHost){
-      if(gameType==='word')startWordOnlineHost();
-      else if(gameType==='xo')startXO('online');
-      else if(gameType==='rps')startRPS('online');
-      else if(gameType==='hangman')startHangman('online');
-      else{resetBoard();openGame();sync();}
+      roomNames=[guestSlotName(1),joinerName];
+      renderRoomMembers();
+      startOnlineGame();
     }
   });
   conn.on('data',d=>{
+    if(d.t==='hello'&&isHost){
+      roomNames=[guestSlotName(1),d.name||guestSlotName(2)];
+      renderRoomMembers();
+      startOnlineGame();
+    }
+    if(d.t==='roster'){roomNames=d.names||[];renderRoomMembers();}
     if(d.t==='s'){gameType=d.g;rule=d.r;b=d.b;turn=d.turn;huffs=d.h||[];over=d.o;sel=null;moves=[];openGame();draw();setTurnText(d.m);}
     if(d.t==='w'){gameType='word';mode='online';pl=d.pl;wt=d.wt;wStart=d.wStart;wWord=d.wWord;wRem=d.wRem;wEnd=d.wEnd;usedWords=new Set(d.used||[]);showWordScreen();drawWord();wMsg.textContent=d.msg||'';}
     if(d.t==='w_ans'&&isHost)applyWordAnswer(d.word,d.fromIdx);
@@ -255,7 +303,18 @@ function bindConn(){
     if(d.t==='rps_start'){gameType='rps';mode='online';rpsScore={w:0,l:0,d:0};resetRPS(true);}
     if(d.t==='rps_pick'){rpsOp=d.pick;checkRPS();}
     if(d.t==='hm'){gameType='hangman';mode='online';hmTarget=d.word;hmHintTxt=d.hint;hmGuessed=new Set(d.g);hmWrong=d.wrong;hideAllScreens();hmGame.classList.remove('hidden');drawHangman();}
+    if(d.t==='uno'){gameType='uno';mode='online';unoState=d.st;hideAllScreens();unoGame.classList.remove('hidden');drawUNO();}
+    if(d.t==='uno_act'&&isHost)handleUNOAction(d.act,1);
   });
+}
+function startOnlineGame(){
+  if(conn&&conn.open)conn.send({t:'roster',names:roomNames});
+  if(gameType==='word')startWordOnlineHost();
+  else if(gameType==='xo')startXO('online');
+  else if(gameType==='rps')startRPS('online');
+  else if(gameType==='hangman')startHangman('online');
+  else if(gameType==='uno')startUNO('online');
+  else{resetBoard();openGame();sync();}
 }
 function sync(m=''){if(mode==='online'&&conn&&conn.open)conn.send({t:'s',g:gameType,r:rule,b,turn,h:huffs,o:over,m});}
 function startLocal(m){
@@ -266,6 +325,7 @@ function startLocal(m){
 function startSingleLocal(){
   if(gameType==='word')startWordLocal();
   else if(gameType==='hangman')startHangman('local');
+  else if(gameType==='uno')startUNO('ai');
 }
 function openGame(){
   hideAllScreens(); game.classList.remove('hidden');
@@ -307,7 +367,9 @@ function draw(){
 function setTurnText(m){
   const mine=(mode==='local')||(mode==='ai'&&turn==='w')||(mode==='online'&&turn===mySide);
   huffBar.classList.toggle('hidden',!(gameType==='checkers'&&rule==='huff'&&huffs.length>0&&mine&&!over));
-  turnTxt.textContent=m||(over?'จบเกม!':(mine?'ตาของคุณ ('+(curUser||'ผู้เล่น')+')':'รออีกฝ่าย...'));
+  const p1=guestSlotName(1), p2=roomNames[1]||guestSlotName(2);
+  const activeName=(turn==='w')?p1:(mode==='ai'?'บอท':p2);
+  turnTxt.textContent=m||(over?'จบเกม!':('ตาของ: '+activeName));
 }
 function tap(r,c){
   if(over||(mode==='ai'&&turn!=='w')||(mode==='online'&&turn!==mySide))return;
@@ -385,7 +447,9 @@ function drawXO(msg){
   xoGrid.innerHTML='';
   const myMark=isHost?'X':'O';
   const myTurn=(mode==='local')||(mode==='ai'&&xoTurn==='X')||(mode==='online'&&xoTurn===myMark);
-  xoStatus.textContent=msg||(xoOver?'จบเกม!':(myTurn?('ตาของคุณ ('+xoTurn+')'):'รออีกฝ่าย ('+xoTurn+')...'));
+  const p1=guestSlotName(1), p2=roomNames[1]||guestSlotName(2);
+  const curName=(xoTurn==='X')?p1:(mode==='ai'?'บอท':p2);
+  xoStatus.textContent=msg||(xoOver?'จบเกม!':('ตาของ: '+curName+' ('+xoTurn+')'));
   xoB.forEach((v,i)=>{
     const btn=document.createElement('button');
     btn.className='rounded-2xl bg-slate-950 border-2 border-slate-800 text-4xl font-extrabold flex items-center justify-center '+(v==='X'?'text-amber-400':'text-emerald-400');
@@ -431,7 +495,8 @@ function startRPS(m){
 function resetRPS(fromSync){
   hideAllScreens(); rpsGame.classList.remove('hidden');
   rpsTitle.textContent='✊✌️🖐️ เป่ายิ้งฉุบ • '+(mode==='ai'?'VS BOT':mode.toUpperCase());
-  rpsOpLabel.textContent=(mode==='ai')?'บอท':'คู่แข่ง';
+  rpsMyLabel.textContent=guestSlotName(1);
+  rpsOpLabel.textContent=(mode==='ai')?'บอท':(roomNames[1]||guestSlotName(2));
   rpsMy=null; rpsOp=null; rpsMyPick.textContent='❓'; rpsOpPick.textContent='❓';
   rpsResult.textContent='เลือกออกอาวุธเลย!';
   renderRPSScore();
@@ -458,10 +523,10 @@ function checkRPS(){
   if(!rpsMy||!rpsOp)return;
   rpsOpPick.textContent=RPS_ICON[rpsOp];
   if(rpsMy===rpsOp){rpsScore.d++;rpsResult.textContent='🤝 เสมอกัน!';}
-  else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;rpsResult.textContent='🎉 คุณชนะรอบนี้!';}
-  else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 คุณแพ้รอบนี้!');}
+  else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;rpsResult.textContent='🎉 ชนะรอบนี้!';}
+  else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 แพ้รอบนี้!');}
   renderRPSScore();
-  }
+    }
   /* === เกม Hangman === */
 const HM_WORDS=[
   {w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'ORANGE',h:'ผลไม้'},{w:'MANGO',h:'ผลไม้'},
@@ -523,6 +588,133 @@ function guessHM(ch){
   drawHangman(); syncHangman();
 }
 
+/* === เกม UNO === */
+const UNO_COLS=['R','Y','G','B'];
+const UNO_BG={R:'bg-rose-600',Y:'bg-amber-500 text-slate-950',G:'bg-emerald-600',B:'bg-sky-600'};
+const UNO_VALS=['0','1','2','3','4','5','6','7','8','9','SKIP','REV','+2'];
+let unoState=null;
+
+function makeUNODeck(){
+  const deck=[];
+  for(const c of UNO_COLS){
+    for(const v of UNO_VALS){
+      deck.push({c,v});
+      if(v!=='0')deck.push({c,v});
+    }
+  }
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  return deck;
+}
+function startUNO(m){mode=m;resetUNO();}
+function resetUNO(){
+  if(mode==='online'&&!isHost)return;
+  const deck=makeUNODeck();
+  const h0=deck.splice(0,7), h1=deck.splice(0,7);
+  let top=deck.pop();
+  while(top&&!UNO_COLS.includes(top.c))top=deck.pop();
+  unoState={
+    names:[guestSlotName(1),(mode==='ai'?'บอท':(roomNames[1]||guestSlotName(2)))],
+    hands:[h0,h1],
+    deck,
+    top:top||{c:'R',v:'5'},
+    turn:0,
+    over:false,
+    msg:'เริ่มเกม UNO!'
+  };
+  hideAllScreens(); unoGame.classList.remove('hidden');
+  unoTitle.textContent='🃏 UNO • '+(mode==='ai'?'VS BOT':'ONLINE');
+  drawUNO(); syncUNO();
+  if(mode==='ai'&&unoState.turn===1)setTimeout(botUNO,600);
+}
+function syncUNO(){
+  if(mode==='online'&&conn&&conn.open)conn.send({t:'uno',st:unoState});
+}
+function canPlayUNO(card,top){
+  return card.c===top.c || card.v===top.v;
+}
+function drawCardFromUNO(st){
+  if(!st.deck.length)st.deck=makeUNODeck();
+  return st.deck.pop();
+}
+function handleUNOAction(act,actorIdx){
+  const st=unoState;
+  if(!st||st.over||actorIdx!==st.turn)return;
+  const hand=st.hands[actorIdx];
+  const opp=1-actorIdx;
+  if(act.type==='draw'){
+    const c=drawCardFromUNO(st);
+    hand.push(c);
+    st.turn=opp;
+    st.msg=st.names[actorIdx]+' จั่วการ์ด 1 ใบ';
+  }else if(act.type==='play'){
+    const idx=act.idx;
+    const card=hand[idx];
+    if(!card||!canPlayUNO(card,st.top))return;
+    hand.splice(idx,1);
+    st.top=card;
+    if(hand.length===0){
+      st.over=true;
+      st.msg='🏆 '+st.names[actorIdx]+' ชนะ UNO แล้ว!';
+    }else if(card.v==='+2'){
+      st.hands[opp].push(drawCardFromUNO(st),drawCardFromUNO(st));
+      st.turn=opp;
+      st.msg=st.names[actorIdx]+' ลง +2! '+st.names[opp]+' จั่ว 2 ใบ';
+    }else if(card.v==='SKIP'||card.v==='REV'){
+      st.msg=st.names[actorIdx]+' ลง '+card.v+'! เล่นต่ออีกตา';
+    }else{
+      st.turn=opp;
+      st.msg=st.names[actorIdx]+' ลงการ์ด '+card.v;
+    }
+  }
+  drawUNO(); syncUNO();
+  if(!st.over&&mode==='ai'&&st.turn===1)setTimeout(botUNO,600);
+}
+function unoDrawAction(){
+  if(!unoState||unoState.over)return;
+  const myIdx=(mode==='online')?(isHost?0:1):0;
+  if(unoState.turn!==myIdx)return;
+  if(mode==='online'&&!isHost){
+    if(conn&&conn.open)conn.send({t:'uno_act',act:{type:'draw'}});
+    return;
+  }
+  handleUNOAction({type:'draw'},myIdx);
+}
+function unoPlayAction(idx){
+  if(!unoState||unoState.over)return;
+  const myIdx=(mode==='online')?(isHost?0:1):0;
+  if(unoState.turn!==myIdx)return;
+  if(mode==='online'&&!isHost){
+    if(conn&&conn.open)conn.send({t:'uno_act',act:{type:'play',idx}});
+    return;
+  }
+  handleUNOAction({type:'play',idx},myIdx);
+}
+function botUNO(){
+  const st=unoState;
+  if(!st||st.over||st.turn!==1)return;
+  const idx=st.hands[1].findIndex(c=>canPlayUNO(c,st.top));
+  if(idx>=0)handleUNOAction({type:'play',idx},1);
+  else handleUNOAction({type:'draw'},1);
+}
+function drawUNO(){
+  const st=unoState; if(!st)return;
+  const myIdx=(mode==='online')?(isHost?0:1):0;
+  unoPlayers.innerHTML=st.names.map((nm,i)=>'<div class="p-2 rounded-xl border '+(i===st.turn&&!st.over?'bg-indigo-950 border-amber-400':'bg-slate-950 border-slate-800')+'"><b>'+nm+'</b>: '+st.hands[i].length+' ใบ</div>').join('');
+  unoTurn.textContent=st.over?'จบเกม!':('ตาของ: '+st.names[st.turn]);
+  unoTopCard.className='ucard '+(UNO_BG[st.top.c]||'bg-slate-700');
+  unoTopCard.textContent=st.top.v;
+  unoMsg.textContent=st.msg||'';
+  unoHand.innerHTML='';
+  st.hands[myIdx].forEach((c,i)=>{
+    const okCard=!st.over&&st.turn===myIdx&&canPlayUNO(c,st.top);
+    const btn=document.createElement('button');
+    btn.className='ucard '+(UNO_BG[c.c]||'bg-slate-700')+(okCard?' ring-2 ring-amber-300':' opacity-75');
+    btn.textContent=c.v;
+    btn.onclick=()=>unoPlayAction(i);
+    unoHand.appendChild(btn);
+  });
+}
+
 /* === เกมต่อคำ === */
 let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false,usedWords=new Set();
 const TH_OK=/^[ก-ฮะ-ูเ-ไ็่้๊๋์]$/;
@@ -532,14 +724,13 @@ function setPC(n){pc=n;[1,2,3,4].forEach(i=>document.getElementById('pc'+i).clas
 function showWordScreen(){hideAllScreens();wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':'LOCAL');}
 function startWordLocal(){
   mode='local'; pl=[]; usedWords=new Set();
-  const uName=curUser||'คน 1';
-  for(let i=0;i<pc;i++)pl.push({name:i===0?uName:('คน '+(i+1)),hp:3,bot:false});
+  for(let i=0;i<pc;i++)pl.push({name:guestSlotName(i+1),hp:3,bot:false});
   if(pc===1)pl.push({name:'บอท',hp:3,bot:true});
   wEnd=false; showWordScreen(); wt=nextAlive(-1); dealPrompt('เริ่มเกม! คนละ 3 หัวใจ');
 }
 function startWordOnlineHost(){
   mode='online'; usedWords=new Set();
-  pl=[{name:curUser||'ผู้สร้างห้อง',hp:3,bot:false},{name:'ผู้เข้าห้อง',hp:3,bot:false}];
+  pl=[{name:guestSlotName(1),hp:3,bot:false},{name:roomNames[1]||guestSlotName(2),hp:3,bot:false}];
   wEnd=false; showWordScreen(); wt=nextAlive(-1); dealPrompt('เชื่อมต่อห้องสำเร็จ! เริ่มต่อคำ');
 }
 function restartWord(){if(mode==='online'){if(isHost)startWordOnlineHost();}else startWordLocal();}
