@@ -14,7 +14,7 @@
 .pw,.pr{width:72%;aspect-ratio:1/1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
 .pw{background:#fff;border:2px solid #94a3b8;color:#0f172a}.pr{background:#dc2626;border:2px solid #7f1d1d;color:#fff}
 .tl{min-width:42px;height:48px;padding:0 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#1e293b;border:2px solid #475569;color:#fbbf24}
-.ucard{min-width:56px;height:78px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.ucard{min-width:54px;height:74px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;border:2px solid rgba(255,255,255,.35);box-shadow:0 4px 10px rgba(0,0,0,.35)}
 </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-3 flex flex-col items-center">
@@ -76,7 +76,7 @@
   </div>
 
   <div id="wordOpts" class="hidden space-y-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
-    <div class="text-xs text-center text-slate-300">จำนวนผู้เล่น (1–4 คน • หัวใจคนละ 3)</div>
+    <div class="text-xs text-center text-slate-300">จำนวนผู้เล่นต่อคำ (1–4 คน • หัวใจคนละ 3)</div>
     <div class="grid grid-cols-4 gap-2">
       <button onclick="setPC(1)" id="pc1" class="py-1.5 rounded-lg bg-emerald-600 text-xs font-bold">1 คน</button>
       <button onclick="setPC(2)" id="pc2" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">2 คน</button>
@@ -85,21 +85,44 @@
     </div>
   </div>
 
-  <button onclick="makeRoom()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">+ สร้างห้องออนไลน์</button>
-  <div id="roomBox" class="hidden text-center bg-slate-950 p-2.5 rounded-xl space-y-1">
-    <div class="text-xs text-slate-400">รหัสห้อง:</div>
-    <div id="codeOut" class="text-xl font-bold text-amber-400 tracking-widest"></div>
-    <div id="waitTxt" class="text-xs text-indigo-300">รอคนเข้า...</div>
-    <div id="roomMembers" class="text-xs text-emerald-300 font-semibold"></div>
+  <div id="unoOpts" class="hidden space-y-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+    <div class="text-xs text-center text-amber-300 font-semibold">จำนวนผู้เล่น UNO (2–4 คน)</div>
+    <div class="grid grid-cols-3 gap-2">
+      <button onclick="setUC(2)" id="uc2" class="py-1.5 rounded-lg bg-amber-600 text-xs font-bold">2 คน</button>
+      <button onclick="setUC(3)" id="uc3" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">3 คน</button>
+      <button onclick="setUC(4)" id="uc4" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">4 คน</button>
+    </div>
   </div>
 
-  <div class="flex gap-2">
-    <input id="codeIn" maxlength="5" placeholder="รหัสห้อง..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase">
-    <button onclick="joinRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-sm">เข้าห้อง</button>
+  <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+    <div class="grid grid-cols-2 gap-2">
+      <button id="mPub" onclick="setRoomMode('public')" class="p-2 rounded-xl bg-emerald-600 text-xs font-bold">🌐 โหมดสาธารณะ</button>
+      <button id="mPriv" onclick="setRoomMode('private')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">🔒 โหมดส่วนตัว</button>
+    </div>
+
+    <div id="publicBox" class="space-y-2">
+      <button onclick="joinPublicServer()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">🌐 เข้า Server สาธารณะ (ไม่ต้องใช้รหัส)</button>
+      <div id="pubStatus" class="text-xs text-center text-emerald-300"></div>
+    </div>
+
+    <div id="privateBox" class="hidden space-y-2">
+      <button onclick="makeRoom()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-sm">+ สร้างห้องส่วนตัว (มีรหัส)</button>
+      <div class="flex gap-2">
+        <input id="codeIn" maxlength="5" placeholder="รหัสห้อง..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase">
+        <button onclick="joinRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-sm">เข้าห้อง</button>
+      </div>
+    </div>
+
+    <div id="roomBox" class="hidden text-center bg-slate-900 p-2.5 rounded-xl space-y-1 border border-slate-800">
+      <div id="codeWrap"><div class="text-xs text-slate-400">รหัสห้อง:</div><div id="codeOut" class="text-xl font-bold text-amber-400 tracking-widest"></div></div>
+      <div id="waitTxt" class="text-xs text-indigo-300"></div>
+      <div id="serverCountTxt" class="text-xs font-bold text-amber-300"></div>
+      <div id="roomMembers" class="text-xs text-emerald-300 font-semibold"></div>
+    </div>
   </div>
 
   <div id="localBtns" class="grid grid-cols-2 gap-2">
-    <button onclick="startLocal('local')" class="py-2.5 rounded-xl bg-slate-800 text-sm font-semibold">👥 2 คนเครื่องเดียว</button>
+    <button onclick="startLocal('local')" class="py-2.5 rounded-xl bg-slate-800 text-sm font-semibold">👥 เล่นเครื่องเดียว</button>
     <button onclick="startLocal('ai')" class="py-2.5 rounded-xl bg-slate-800 text-sm font-semibold">🤖 เล่นกับบอท</button>
   </div>
   <button id="rpsBotBtn" onclick="startRPS('ai')" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">🤖 เล่นเป่ายิ้งฉุบกับบอท</button>
@@ -219,7 +242,7 @@
 
 <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
-let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium';
+let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium',roomMode='public';
 function loadAccs(){try{return JSON.parse(localStorage.getItem('bg_accs')||'{}');}catch(_){return{};}}
 function saveAccs(o){localStorage.setItem('bg_accs',JSON.stringify(o));}
 function loadRemCred(){try{return JSON.parse(localStorage.getItem('bg_rem_cred')||'null');}catch(_){return null;}}
@@ -274,9 +297,21 @@ function setBotDiff(d){
 }
 function diffLabel(){return botDiff==='easy'?'ง่าย':(botDiff==='hard'?'ยาก':'ปานกลาง');}
 
+function setRoomMode(m){
+  roomMode=m;
+  mPub.className='p-2 rounded-xl text-xs font-bold '+(m==='public'?'bg-emerald-600':'bg-slate-800');
+mPriv.className='p-2 rounded-xl text-xs font-bold '+(m==='private'?'bg-indigo-600':'bg-slate-800');
+  publicBox.classList.toggle('hidden',m!=='public');
+  privateBox.classList.toggle('hidden',m!=='private');
+}
+
 function outsideName(){return isGuestUser?'ผู้เยี่ยมชม':(curUser||'ผู้เยี่ยมชม');}
 function roomSlotName(slotIdx){const idx=Math.min(4,Math.max(1,slotIdx));return isGuestUser?('คนที่ '+idx):(curUser||('คนที่ '+idx));}
-function renderRoomMembers(){if(!roomNames.length){roomMembers.textContent='';return;}roomMembers.textContent='ผู้เล่นในห้อง: '+roomNames.join(' • ');}
+function renderRoomMembers(){
+  const cnt=roomNames.length;
+  serverCountTxt.textContent=cnt?('ผู้เล่นใน Server: '+cnt+' คน'):'';
+  roomMembers.textContent=cnt?('รายชื่อในห้อง: '+roomNames.join(' • ')):'';
+}
 
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false,peer=null,conn=null,isHost=false,wTimer=null;
 
@@ -288,25 +323,63 @@ function setGame(g){
   Object.entries(map).forEach(([k,btn])=>btn.className='p-2 rounded-xl text-xs font-bold '+(k===g?'bg-indigo-600':'bg-slate-800'));
   ruleBox.classList.toggle('hidden',g!=='checkers');
   wordOpts.classList.toggle('hidden',g!=='word');
-  const twoMode=(g==='checkers'||g==='chess'||g==='xo');
+  unoOpts.classList.toggle('hidden',g!=='uno');
+  const twoMode=(g==='checkers'||g==='chess'||g==='xo'||g==='uno');
   localBtns.classList.toggle('hidden',!twoMode);
   rpsBotBtn.classList.toggle('hidden',g!=='rps');
-  singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman'&&g!=='uno');
+  singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman');
 }
 function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
+
+function joinPublicServer(){
+  if(peer)peer.destroy();
+  const pubId='bobpet-pub-'+gameType;
+  roomNames=[roomSlotName(1)];
+  roomBox.classList.remove('hidden');
+  codeWrap.classList.add('hidden');
+  waitTxt.textContent='กำลังเชื่อมต่อ Server สาธารณะ ('+gameType+')...';
+  pubStatus.textContent='กำลังค้นหา Server สาธารณะ...';
+  renderRoomMembers();
+
+  const hostPeer=new Peer(pubId);
+  hostPeer.on('open',()=>{
+    isHost=true; mySide='w'; peer=hostPeer;
+    waitTxt.textContent='เปิด Server สาธารณะแล้ว • รอผู้เล่นอื่นเข้า...';
+    pubStatus.textContent='คุณเป็นหัวหน้า Server สาธารณะ รอคนเข้า...';
+    renderRoomMembers();
+    hostPeer.on('connection',c=>{conn=c;bindConn();});
+  });
+  hostPeer.on('error',err=>{
+    if(err.type==='unavailable-id'){
+      hostPeer.destroy();
+      isHost=false; mySide='b';
+      const clientPeer=new Peer(); peer=clientPeer;
+      clientPeer.on('open',()=>{
+        waitTxt.textContent='กำลังเข้า Server สาธารณะ...';
+        conn=clientPeer.connect(pubId,{reliable:true});
+        bindConn();
+      });
+    }else{
+      pubStatus.textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    }
+  });
+}
 
 function makeRoom(){
   if(peer)peer.destroy(); isHost=true; mySide='w';
   roomNames=[roomSlotName(1)];
   const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
-  roomBox.classList.remove('hidden'); codeOut.textContent=code; waitTxt.textContent='กำลังสร้างห้อง...'; renderRoomMembers();
+  roomBox.classList.remove('hidden'); codeWrap.classList.remove('hidden');
+  codeOut.textContent=code; waitTxt.textContent='กำลังสร้างห้องส่วนตัว...'; renderRoomMembers();
   peer=new Peer('bg-'+code);
-  peer.on('open',()=>waitTxt.textContent='รอคนเข้า...');
+  peer.on('open',()=>waitTxt.textContent='รอคนเข้าห้องส่วนตัว...');
   peer.on('connection',c=>{conn=c;bindConn();});
 }
 function joinRoom(){
   const code=codeIn.value.trim().toUpperCase(); if(!code)return;
   if(peer)peer.destroy(); isHost=false; mySide='b';
+  roomBox.classList.remove('hidden'); codeWrap.classList.remove('hidden');
+  codeOut.textContent=code; waitTxt.textContent='กำลังเข้าห้องส่วนตัว...';
   peer=new Peer();
   peer.on('open',()=>{conn=peer.connect('bg-'+code,{reliable:true});bindConn();});
 }
@@ -352,19 +425,19 @@ function sync(m=''){if(mode==='online'&&conn&&conn.open)conn.send({t:'s',g:gameT
 function startLocal(m){
   mode=m; mySide='w';
   if(gameType==='xo'){startXO(m);return;}
+  if(gameType==='uno'){startUNO(m);return;}
   resetBoard(); openGame();
 }
 function startSingleLocal(){
   if(gameType==='word')startWordLocal();
   else if(gameType==='hangman')startHangman('local');
-  else if(gameType==='uno')startUNO('ai');
 }
 function openGame(){
   hideAllScreens(); game.classList.remove('hidden');
   infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+(mode==='ai'?('บอท:'+diffLabel()):mode.toUpperCase());
   draw();setTurnText();
 }
-function goLobby(){clearInterval(wTimer);if(peer){peer.destroy();peer=null;}hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');}
+function goLobby(){clearInterval(wTimer);if(peer){peer.destroy();peer=null;}hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');pubStatus.textContent='';}
 
 /* === หมากรุก & หมากฮอส === */
 function resetBoard(){
@@ -687,12 +760,16 @@ function guessHM(ch){
   drawHangman(); syncHangman();
 }
 
-/* === เกม UNO === */
+/* === เกม UNO (2–4 คน) === */
 const UNO_COLS=['R','Y','G','B'];
 const UNO_BG={R:'bg-rose-600',Y:'bg-amber-500 text-slate-950',G:'bg-emerald-600',B:'bg-sky-600'};
 const UNO_VALS=['0','1','2','3','4','5','6','7','8','9','SKIP','REV','+2'];
-let unoState=null;
+let unoCount=2,unoState=null;
 
+function setUC(n){
+  unoCount=Math.min(4,Math.max(2,n));
+  [2,3,4].forEach(i=>document.getElementById('uc'+i).className='py-1.5 rounded-lg text-xs font-bold '+(i===unoCount?'bg-amber-600':'bg-slate-800'));
+}
 function makeUNODeck(){
   const deck=[];
   for(const c of UNO_COLS){
@@ -707,26 +784,41 @@ function makeUNODeck(){
 function startUNO(m){mode=m;resetUNO();}
 function resetUNO(){
   if(mode==='online'&&!isHost)return;
+  const nPlayers=(mode==='online')?2:unoCount;
   const deck=makeUNODeck();
-  const h0=deck.splice(0,7), h1=deck.splice(0,7);
+  const hands=[];
+  const names=[];
+  for(let i=0;i<nPlayers;i++){
+    hands.push(deck.splice(0,7));
+    if(i===0)names.push((mode==='online')?roomSlotName(1):outsideName());
+    else if(mode==='online')names.push(roomNames[1]||roomSlotName(2));
+    else if(mode==='ai')names.push('บอท '+i+' ('+diffLabel()+')');
+    else names.push('ผู้เล่น '+(i+1));
+  }
   let top=deck.pop();
   while(top&&!UNO_COLS.includes(top.c))top=deck.pop();
   unoState={
-    names:[
-      (mode==='online')?roomSlotName(1):outsideName(),
-      (mode==='ai'?('บอท ('+diffLabel()+')'):(roomNames[1]||roomSlotName(2)))
-    ],
-    hands:[h0,h1],
+    names,
+    hands,
     deck,
     top:top||{c:'R',v:'5'},
     turn:0,
+    dir:1,
     over:false,
-    msg:'เริ่มเกม UNO!'
+    msg:'เริ่มเกม UNO ('+nPlayers+' คน)!'
   };
   hideAllScreens(); unoGame.classList.remove('hidden');
-  unoTitle.textContent='🃏 UNO • '+(mode==='ai'?('บอท:'+diffLabel()):'ONLINE');
+  unoTitle.textContent='🃏 UNO • '+nPlayers+' คน';
   drawUNO(); syncUNO();
-  if(mode==='ai'&&unoState.turn===1)setTimeout(botUNO,550);
+  scheduleUNOAI();
+}
+function nextUNOTurn(from,steps=1){
+  const len=unoState.names.length;
+  return (((from+(steps*unoState.dir))%len)+len)%len;
+}
+function scheduleUNOAI(){
+  if(!unoState||unoState.over||mode!=='ai')return;
+  if(unoState.turn>0)setTimeout(botUNO,550);
 }
 function syncUNO(){if(mode==='online'&&conn&&conn.open)conn.send({t:'uno',st:unoState});}
 function canPlayUNO(card,top){return card.c===top.c || card.v===top.v;}
@@ -735,11 +827,11 @@ function handleUNOAction(act,actorIdx){
   const st=unoState;
   if(!st||st.over||actorIdx!==st.turn)return;
   const hand=st.hands[actorIdx];
-  const opp=1-actorIdx;
+  const len=st.names.length;
   if(act.type==='draw'){
     const c=drawCardFromUNO(st);
     hand.push(c);
-    st.turn=opp;
+    st.turn=nextUNOTurn(actorIdx,1);
     st.msg=st.names[actorIdx]+' จั่วการ์ด 1 ใบ';
   }else if(act.type==='play'){
     const idx=act.idx;
@@ -751,18 +843,24 @@ function handleUNOAction(act,actorIdx){
       st.over=true;
       st.msg='🏆 '+st.names[actorIdx]+' ชนะ UNO แล้ว!';
     }else if(card.v==='+2'){
-      st.hands[opp].push(drawCardFromUNO(st),drawCardFromUNO(st));
-      st.turn=opp;
-      st.msg=st.names[actorIdx]+' ลง +2! '+st.names[opp]+' จั่ว 2 ใบ';
-    }else if(card.v==='SKIP'||card.v==='REV'){
-      st.msg=st.names[actorIdx]+' ลง '+card.v+'! เล่นต่ออีกตา';
+      const victim=nextUNOTurn(actorIdx,1);
+      st.hands[victim].push(drawCardFromUNO(st),drawCardFromUNO(st));
+      st.turn=(len===2)?actorIdx:nextUNOTurn(actorIdx,2);
+      st.msg=st.names[actorIdx]+' ลง +2! '+st.names[victim]+' จั่ว 2 ใบ';
+    }else if(card.v==='SKIP'){
+      st.turn=(len===2)?actorIdx:nextUNOTurn(actorIdx,2);
+      st.msg=st.names[actorIdx]+' ลง SKIP! ข้ามอีกฝ่าย';
+    }else if(card.v==='REV'){
+      if(len===2)st.turn=actorIdx;
+      else{st.dir*=-1;st.turn=nextUNOTurn(actorIdx,1);}
+      st.msg=st.names[actorIdx]+' ลง REV! เปลี่ยนทิศทาง';
     }else{
-      st.turn=opp;
+      st.turn=nextUNOTurn(actorIdx,1);
       st.msg=st.names[actorIdx]+' ลงการ์ด '+card.v;
     }
   }
   drawUNO(); syncUNO();
-  if(!st.over&&mode==='ai'&&st.turn===1)setTimeout(botUNO,550);
+  scheduleUNOAI();
 }
 function unoDrawAction(){
   if(!unoState||unoState.over)return;
@@ -780,21 +878,22 @@ function unoPlayAction(idx){
 }
 function botUNO(){
   const st=unoState;
-  if(!st||st.over||st.turn!==1)return;
-  const valid=st.hands[1].map((c,i)=>({c,i})).filter(x=>canPlayUNO(x.c,st.top));
+  if(!st||st.over||mode!=='ai'||st.turn===0)return;
+  const bIdx=st.turn;
+  const valid=st.hands[bIdx].map((c,i)=>({c,i})).filter(x=>canPlayUNO(x.c,st.top));
   if(valid.length){
     if(botDiff==='hard'){
       valid.sort((a,b1)=>((b1.c.v==='+2'||b1.c.v==='SKIP'||b1.c.v==='REV')?1:0)-((a.c.v==='+2'||a.c.v==='SKIP'||a.c.v==='REV')?1:0));
-      handleUNOAction({type:'play',idx:valid[0].i},1);
+      handleUNOAction({type:'play',idx:valid[0].i},bIdx);
     }else if(botDiff==='medium'){
       const atk=valid.find(x=>x.c.v==='+2'||x.c.v==='SKIP'||x.c.v==='REV');
-      handleUNOAction({type:'play',idx:(atk||valid[0]).i},1);
+      handleUNOAction({type:'play',idx:(atk||valid[0]).i},bIdx);
     }else{
       const pick=valid[Math.floor(Math.random()*valid.length)];
-      handleUNOAction({type:'play',idx:pick.i},1);
+      handleUNOAction({type:'play',idx:pick.i},bIdx);
     }
   }else{
-    handleUNOAction({type:'draw'},1);
+    handleUNOAction({type:'draw'},bIdx);
   }
 }
 function drawUNO(){
@@ -806,7 +905,7 @@ function drawUNO(){
   unoTopCard.textContent=st.top.v;
   unoMsg.textContent=st.msg||'';
   unoHand.innerHTML='';
-  st.hands[myIdx].forEach((c,i)=>{
+  (st.hands[myIdx]||[]).forEach((c,i)=>{
     const okCard=!st.over&&st.turn===myIdx&&canPlayUNO(c,st.top);
     const btn=document.createElement('button');
     btn.className='ucard '+(UNO_BG[c.c]||'bg-slate-700')+(okCard?' ring-2 ring-amber-300':' opacity-75');
