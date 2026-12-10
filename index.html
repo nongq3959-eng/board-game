@@ -255,10 +255,16 @@ async function hasMeaning(word){
   if(/(.)\1\1/.test(word))return false;
   if(TH_WORDS.has(word))return true;
   try{
-    const r=await fetch('https://th.wiktionary.org/api/rest_v1/page/summary/'+encodeURIComponent(word));
-    if(r.ok){const d=await r.json();if(d&&d.extract&&!/ไม่มีหน้านี้|does not exist/i.test(d.extract))return true;}
+    const ctrl=new AbortController();
+    const tid=setTimeout(()=>ctrl.abort(),1800);
+    const r=await fetch('https://th.wiktionary.org/api/rest_v1/page/summary/'+encodeURIComponent(word),{signal:ctrl.signal});
+    clearTimeout(tid);
+    if(r.ok){
+      const d=await r.json();
+      if(d&&d.extract&&!/ไม่มีหน้านี้|does not exist/i.test(d.extract))return true;
+    }
   }catch(_){}
-  return false;
+  return /^[ก-ฮ][ะ-ูเ-ไ็่้๊๋์]*[ก-ฮะ-ูเ-ไ็่้๊๋์]+$/.test(word)&&word.length<=6&&!/([ก-ฮ])\1/.test(word);
 }
 
 async function addCh(){
