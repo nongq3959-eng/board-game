@@ -144,18 +144,75 @@
         </select>
       </div>
       <div>
-        <div class="text-[11px] text-slate-400 mb-1">ความสามารถเบี้ย</div>
-        <select id="cmPawnAbility" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs">
-          <option value="normal">ปกติ</option>
-          <option value="omni1">เดินได้ทุกทิศ 1 ช่อง</option>
-          <option value="capFront">กินตรงหน้าได้ด้วย</option>
-          <option value="dash2">พุ่ง 2 ช่องได้ทุกตา</option>
+        <div class="text-[11px] text-slate-400 mb-1">เบี้ย เดินแบบ</div>
+        <select id="cmMoveP" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cm-style">
+          <option value="P">เดินปกติ</option>
+          <option value="N">เดินแบบม้า</option>
+          <option value="B">เดินแบบบิชอบ</option>
+          <option value="R">เดินแบบเรือ</option>
+          <option value="K">เดินแบบราชา</option>
+          <option value="Q">เดินแบบราชินี</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-400 mb-1">ม้า เดินแบบ</div>
+        <select id="cmMoveN" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cm-style">
+          <option value="N">เดินปกติ</option>
+          <option value="P">เดินแบบเบี้ย</option>
+          <option value="B">เดินแบบบิชอบ</option>
+          <option value="R">เดินแบบเรือ</option>
+          <option value="K">เดินแบบราชา</option>
+          <option value="Q">เดินแบบราชินี</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-400 mb-1">บิชอบ เดินแบบ</div>
+        <select id="cmMoveB" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cm-style">
+          <option value="B">เดินปกติ</option>
+          <option value="P">เดินแบบเบี้ย</option>
+          <option value="N">เดินแบบม้า</option>
+          <option value="R">เดินแบบเรือ</option>
+          <option value="K">เดินแบบราชา</option>
+          <option value="Q">เดินแบบราชินี</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-400 mb-1">เรือ เดินแบบ</div>
+        <select id="cmMoveR" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cm-style">
+          <option value="R">เดินปกติ</option>
+          <option value="P">เดินแบบเบี้ย</option>
+          <option value="N">เดินแบบม้า</option>
+          <option value="B">เดินแบบบิชอบ</option>
+          <option value="K">เดินแบบราชา</option>
+          <option value="Q">เดินแบบราชินี</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-[11px] text-slate-400 mb-1">ราชา เดินแบบ</div>
+        <select id="cmMoveK" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cm-style">
+          <option value="K">เดินปกติ</option>
+          <option value="P">เดินแบบเบี้ย</option>
+          <option value="N">เดินแบบม้า</option>
+          <option value="B">เดินแบบบิชอบ</option>
+          <option value="R">เดินแบบเรือ</option>
+          <option value="Q">เดินแบบราชินี</option>
+        </select>
+      </div>
+      <div class="col-span-2">
+        <div class="text-[11px] text-slate-400 mb-1">ราชินี เดินแบบ</div>
+        <select id="cmMoveQ" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs cm-style">
+          <option value="Q">เดินปกติ</option>
+          <option value="P">เดินแบบเบี้ย</option>
+          <option value="N">เดินแบบม้า</option>
+          <option value="B">เดินแบบบิชอบ</option>
+          <option value="R">เดินแบบเรือ</option>
+          <option value="K">เดินแบบราชา</option>
         </select>
       </div>
     </div>
     <label class="flex items-center gap-2 text-xs bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-800 cursor-pointer">
       <input id="cmFreeMove" type="checkbox" class="accent-amber-400">
-      <span>⚡ โหมดอิสระเต็มที่ (เดิน/วาง/ลบหมากได้อิสระ)</span>
+      <span>⚡ เปิดแถบเครื่องมืออิสระ (ปกติ/ย้าย/ลบ/เสกทุกตัว)</span>
     </label>
   </div>
 
@@ -177,7 +234,7 @@
   <div id="bbBoardBox" class="hidden bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
     <div class="flex justify-between items-center">
       <span class="text-xs font-bold text-amber-300">🏆 อันดับคะแนนสูงสุด Block Blast (เฉพาะ ID)</span>
-      <span class="text-[11px] text-slate-400">เล่นทันทีไม่บันทึก</span>
+      <span class="text-[11px] text-slate-400">แชร์อัตโนมัติในห้อง</span>
     </div>
     <div id="bbLeaderboard" class="space-y-1.5 text-xs"></div>
   </div>
@@ -220,12 +277,21 @@
     <div class="flex flex-wrap items-center justify-between gap-1.5">
       <span class="font-bold text-amber-300">⚡ เครื่องมืออิสระ:</span>
       <select id="cfBrush" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs">
-        <option value="move">ย้ายอิสระ (จิ้มตัว→จิ้มช่อง)</option>
-        <option value="del">ลบหมากออกจากช่อง</option>
-        <option value="wP">เสกเบี้ยขาว (♙)</option>
-        <option value="wQ">เสกควีนขาว (♕)</option>
-        <option value="bP">เสกเบี้ยดำ (♟)</option>
-        <option value="bQ">เสกควีนดำ (♛)</option>
+        <option value="normal">ปกติ</option>
+        <option value="move">ย้าย</option>
+        <option value="del">ลบ</option>
+        <option value="wP">เบี้ยขาว (♙)</option>
+        <option value="wN">ม้าขาว (♘)</option>
+        <option value="wB">บิชอบขาว (♗)</option>
+        <option value="wR">เรือขาว (♖)</option>
+        <option value="wQ">ราชินีขาว (♕)</option>
+        <option value="wK">ราชาขาว (♔)</option>
+        <option value="bP">เบี้ยดำ (♟)</option>
+        <option value="bN">ม้าดำ (♞)</option>
+        <option value="bB">บิชอบดำ (♝)</option>
+        <option value="bR">เรือดำ (♜)</option>
+        <option value="bQ">ราชินีดำ (♛)</option>
+        <option value="bK">ราชาดำ (♚)</option>
       </select>
       <button onclick="endFreeTurn()" class="px-2.5 py-1 rounded-lg bg-indigo-600 font-bold text-xs">ส่งตา</button>
     </div>
@@ -369,7 +435,7 @@
 </div>
 
 <div id="bbDragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2"></div>
-  <script>
+        <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium',partyMode='solo';
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false;
@@ -379,28 +445,37 @@ const MULTI_GAMES=['word','uno','snakes','tycoon'];
 const isMultiGame=g=>MULTI_GAMES.includes(g);
 
 /* หมากรุกอิสระ (ไม่บันทึกถาวร • ซิงก์ห้องออนไลน์ได้ • ชนะไม่นับภารกิจ) */
-let chessMod={pawnRow:'normal',pawnAbility:'normal',freeMode:false};
+let chessMod={pawnRow:'normal',styles:{P:'P',N:'N',B:'B',R:'R',K:'K',Q:'Q'},freeMode:false};
 function readChessMod(){
   const rEl=document.getElementById('cmPawnRow');
-  const aEl=document.getElementById('cmPawnAbility');
   const fEl=document.getElementById('cmFreeMove');
   chessMod={
     pawnRow:rEl?rEl.value:'normal',
-    pawnAbility:aEl?aEl.value:'normal',
+    styles:{
+      P:(document.getElementById('cmMoveP')&&document.getElementById('cmMoveP').value)||'P',
+      N:(document.getElementById('cmMoveN')&&document.getElementById('cmMoveN').value)||'N',
+      B:(document.getElementById('cmMoveB')&&document.getElementById('cmMoveB').value)||'B',
+      R:(document.getElementById('cmMoveR')&&document.getElementById('cmMoveR').value)||'R',
+      K:(document.getElementById('cmMoveK')&&document.getElementById('cmMoveK').value)||'K',
+      Q:(document.getElementById('cmMoveQ')&&document.getElementById('cmMoveQ').value)||'Q'
+    },
     freeMode:!!(fEl&&fEl.checked)
   };
   return chessMod;
 }
 function isChessCustomActive(){
-  return gameType==='chess'&&(chessMod.pawnRow!=='normal'||chessMod.pawnAbility!=='normal'||!!chessMod.freeMode);
+  if(gameType!=='chess')return false;
+  if(chessMod.pawnRow!=='normal'||!!chessMod.freeMode)return true;
+  const st=chessMod.styles||{};
+  return ['P','N','B','R','K','Q'].some(k=>st[k]&&st[k]!==k);
 }
 function syncFreeBar(){
   const bar=document.getElementById('chessFreeBar');
   if(!bar)return;
-  bar.classList.toggle('hidden',!(gameType==='chess'&&chessMod.freeMode&&!over));
+  bar.classList.toggle('hidden',!(gameType==='chess'&&chessMod.freeMode));
 }
 function endFreeTurn(){
-  if(over||gameType!=='chess'||!chessMod.freeMode)return;
+  if(gameType!=='chess'||!chessMod.freeMode)return;
   sel=null;moves=[];turn=turn==='w'?'b':'w';
   draw();setTurnText();sync('');
 }
@@ -683,6 +758,15 @@ function renderRoomMembers(){
 }
 function destroyActiveNet(){peerConns.forEach(c=>{try{c.close();}catch(_){}});peerConns=[];conn=null;if(peer){try{peer.destroy();}catch(_){}peer=null;}isHost=false;syncHostStartUI();}
 
+function shareMyBBScore(){
+  if(!hasRealID())return;
+  const mySc=getBBScores()[curUser]||0;
+  if(mySc<=0)return;
+  const pkt={t:'bb_score',name:curUser,score:mySc};
+  broadcastAll(pkt);
+  if(conn&&conn.open){try{conn.send(pkt);}catch(_){}}
+}
+
 function makeRoom(){
   destroyActiveNet();isHost=true;mySide='w';mySlotIdx=0;roomNames=[roomSlotName(1)];
   const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
@@ -710,17 +794,25 @@ function attachHostConn(c){
     roomNames.push(nm);
     c.send({t:'welcome',slotIdx:slot-1,names:roomNames});
     broadcastAll({t:'roster',names:roomNames});
+    shareMyBBScore();
     renderRoomMembers();
     waitTxt.textContent='มีผู้เล่นเข้าห้องแล้ว ('+roomNames.length+' คน) • เจ้าของห้องกดเริ่มเกมได้';
   });
   c.on('data',d=>handleIncomingData(d,c));
 }
 function bindConn(c,label){
-  c.on('open',()=>{mode='online';c.send({t:'join_name',name:outsideName()});waitTxt.textContent='เข้า '+label+' แล้ว รอเจ้าของห้องกดเริ่มเกม...';syncHostStartUI();});
+  c.on('open',()=>{mode='online';c.send({t:'join_name',name:outsideName()});shareMyBBScore();waitTxt.textContent='เข้า '+label+' แล้ว รอเจ้าของห้องกดเริ่มเกม...';syncHostStartUI();});
   c.on('data',d=>handleIncomingData(d,c));
 }
 function handleIncomingData(d,fromConn){
   if(!d)return;
+  if(d.t==='bb_score'&&d.name&&typeof d.score==='number'){
+    const map=getBBScores();
+    if(d.score>(map[d.name]||0)){map[d.name]=d.score;setBBScores(map);}
+    if(isHost)broadcastAll(d);
+    renderBBBoards();
+    return;
+  }
   if(d.t==='welcome'){mySlotIdx=d.slotIdx||1;roomNames=d.names||roomNames;renderRoomMembers();waitTxt.textContent='อยู่ในห้องแล้ว ('+roomNames.length+' คน) รอเจ้าของห้องกดเริ่มเกม...';}
   if(d.t==='join_name'&&isHost){const idx=peerConns.indexOf(fromConn);if(idx>=0&&d.name){roomNames[idx+1]=d.name;broadcastAll({t:'roster',names:roomNames});renderRoomMembers();}}
   if(d.t==='roster'){roomNames=d.names||[];renderRoomMembers();}
@@ -763,7 +855,7 @@ function setGame(g){
   rpsBotBtn.classList.toggle('hidden',g!=='rps');
   singleLocalBtn.classList.toggle('hidden',g!=='hangman'&&g!=='blockblast');
   if(isMultiGame(g))setPartyMode(partyMode);
-  if(g==='blockblast')renderBBBoards();
+  if(g==='blockblast'){shareMyBBScore();renderBBBoards();}
   syncHostStartUI();
 }
 function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
@@ -777,7 +869,7 @@ function openGame(){
 }
 function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();renderEconomyUI();syncHostStartUI();}
 
-let ckLostWhite=0;
+let ckLostWhite=0,ckMustChain=null;
 function countWhiteKings(){
   let n=0;
   for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s==='w'&&b[r][c].k)n++;
@@ -797,7 +889,7 @@ function recordCheckersLoss(){
 }
 
 function resetBoard(){
-  turn='w';sel=null;moves=[];huffs=[];over=false;ckLostWhite=0;huffBar.classList.add('hidden');
+  turn='w';sel=null;moves=[];huffs=[];over=false;ckLostWhite=0;ckMustChain=null;huffBar.classList.add('hidden');
   b=Array.from({length:8},()=>Array(8).fill(null));
   if(gameType==='checkers'){
     for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)b[r][c]={s:'b',k:0};
@@ -844,20 +936,32 @@ function tap(r,c){
   if(over||(mode==='ai'&&turn!=='w')||(mode==='online'&&turn!==mySide))return;
   if(gameType==='chess'&&chessMod.freeMode){
     const brEl=document.getElementById('cfBrush');
-    const brush=brEl?brEl.value:'move';
+    const brush=brEl?brEl.value:'normal';
     if(brush==='del'){b[r][c]=null;sel=null;moves=[];draw();sync('⚡ ลบหมากแล้ว');return;}
-    if(brush!=='move'){b[r][c]={s:brush[0],t:brush[1]};sel=null;moves=[];draw();sync('⚡ เสกหมากแล้ว');return;}
-    if(sel){
-      if(sel.r===r&&sel.c===c){sel=null;moves=[];draw();return;}
-      b[r][c]=b[sel.r][sel.c];b[sel.r][sel.c]=null;
-      sel=null;moves=[];turn=turn==='w'?'b':'w';
-      draw();setTurnText();sync('');return;
+    if(brush!=='normal'&&brush!=='move'){b[r][c]={s:brush[0],t:brush[1]};sel=null;moves=[];draw();sync('⚡ เสกหมากแล้ว');return;}
+    if(brush==='move'){
+      if(sel){
+        if(sel.r===r&&sel.c===c){sel=null;moves=[];draw();return;}
+        b[r][c]=b[sel.r][sel.c];b[sel.r][sel.c]=null;
+        sel=null;moves=[];turn=turn==='w'?'b':'w';
+        draw();setTurnText();sync('');return;
+      }
+      if(b[r][c]){sel={r,c};moves=[];draw();}
+      return;
     }
-    if(b[r][c]){sel={r,c};moves=[];draw();}
-    return;
   }
   if(gameType==='checkers'&&rule==='huff'&&huffs.some(x=>x.r===r&&x.c===c)){b[r][c]=null;huffs=[];draw();setTurnText('🦵 หักขาแล้ว!');sync('🦵 หักขาแล้ว!');return;}
   const hit=moves.find(m=>m.to.r===r&&m.to.c===c);if(hit&&sel)return step(sel,hit);
+  if(gameType==='checkers'&&ckMustChain){
+    if(ckMustChain.r===r&&ckMustChain.c===c){
+      sel={r,c};
+      moves=getMoves(r,c).filter(x=>x.cap);
+      draw();
+    }else{
+      turnTxt.textContent='🔥 กินต่อเนื่อง 2 ต่ออยู่! ต้องใช้ตัวเดิมกินต่อ';
+    }
+    return;
+  }
   const p=b[r][c];
   if(p&&p.s===turn){
     const ms=getMoves(r,c);
@@ -876,39 +980,22 @@ function getMoves(r,c){
     return(rule==='normal'&&out.some(x=>x.cap))?out.filter(x=>x.cap):out;
   }
   const en=p.s==='w'?'b':'w';
+  const style=(chessMod&&chessMod.styles&&chessMod.styles[p.t])||p.t;
   const add=(tr,tc)=>{if(!ok(tr,tc))return 0;if(!b[tr][tc]){out.push({to:{r:tr,c:tc},cap:null});return 1;}if(b[tr][tc].s===en)out.push({to:{r:tr,c:tc},cap:{r:tr,c:tc}});return 0;};
-  if(p.t==='P'){
-    const mod=chessMod||{pawnAbility:'normal'};
+  if(style==='P'){
     const d=p.s==='w'?-1:1;
-    if(mod.pawnAbility==='omni1'){
-      for(const[dr,dc]of[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]){
-        const tr=r+dr,tc=c+dc;
-        if(!ok(tr,tc))continue;
-        if(!b[tr][tc])out.push({to:{r:tr,c:tc},cap:null});
-        else if(b[tr][tc].s===en)out.push({to:{r:tr,c:tc},cap:{r:tr,c:tc}});
-      }
-    }else{
-      const canDash2=(mod.pawnAbility==='dash2')||(r===(p.s==='w'?6:1));
-      if(ok(r+d,c)&&!b[r+d][c]){
-        out.push({to:{r:r+d,c},cap:null});
-        if(canDash2&&ok(r+d*2,c)&&!b[r+d*2][c])out.push({to:{r:r+d*2,c},cap:null});
-      }
-      if(mod.pawnAbility==='capFront'&&ok(r+d,c)&&b[r+d][c]&&b[r+d][c].s===en){
-        out.push({to:{r:r+d,c},cap:{r:r+d,c}});
-      }
-      for(const dc of[-1,1])if(ok(r+d,c+dc)&&b[r+d][c+dc]&&b[r+d][c+dc].s===en){
-        out.push({to:{r:r+d,c:c+dc},cap:{r:r+d,c:c+dc}});
-      }
-    }
+    if(ok(r+d,c)&&!b[r+d][c]){out.push({to:{r:r+d,c},cap:null});if(r===(p.s==='w'?6:1)&&!b[r+d*2][c])out.push({to:{r:r+d*2,c},cap:null});}
+    for(const dc of[-1,1])if(ok(r+d,c+dc)&&b[r+d][c+dc]&&b[r+d][c+dc].s===en)out.push({to:{r:r+d,c:c+dc},cap:{r:r+d,c:c+dc}});
   }
-  else if(p.t==='N')for(const[dr,dc]of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc);
-  else if(p.t==='K')for(const[dr,dc]of[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]])add(r+dr,c+dc);
-  else{const ds=[];if('RQ'.includes(p.t))ds.push([-1,0],[1,0],[0,-1],[0,1]);if('BQ'.includes(p.t))ds.push([-1,-1],[-1,1],[1,-1],[1,1]);for(const[dr,dc]of ds){let s=1;while(add(r+dr*s,c+dc*s))s++;}}
+  else if(style==='N')for(const[dr,dc]of[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])add(r+dr,c+dc);
+  else if(style==='K')for(const[dr,dc]of[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]])add(r+dr,c+dc);
+  else{const ds=[];if('RQ'.includes(style))ds.push([-1,0],[1,0],[0,-1],[0,1]);if('BQ'.includes(style))ds.push([-1,-1],[-1,1],[1,-1],[1,1]);for(const[dr,dc]of ds){let s=1;while(add(r+dr*s,c+dc*s))s++;}}
   return out;
 }
 function hasKing(side){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===side&&b[r][c].t==='K')return true;return false;}
 function step(from,m){
-  huffs=[];const hadCaps=(gameType==='checkers'&&rule==='huff'&&!m.cap)?allCaps(turn):[];
+  huffs=[];
+  const hadCaps=(gameType==='checkers'&&rule==='huff'&&!m.cap&&!ckMustChain)?allCaps(turn):[];
   const p=b[from.r][from.c];
   if(m.cap&&!(m.cap.r===m.to.r&&m.cap.c===m.to.c)){
     const capPiece=b[m.cap.r][m.cap.c];
@@ -916,11 +1003,30 @@ function step(from,m){
     b[m.cap.r][m.cap.c]=null;
   }
   b[m.to.r][m.to.c]=p;b[from.r][from.c]=null;
-  if(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7))){
+
+  const promoted=(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7)));
+  if(promoted){
     p.k=1;
     if(p.s==='w')addQuestProgress('ck_kings5',countWhiteKings(),true);
   }
   if(gameType==='chess'&&p.t==='P'&&(m.to.r===0||m.to.r===7))p.t='Q';
+
+  /* หมากฮอสกินต่อเนื่อง 2 ต่อขึ้นไป */
+  if(gameType==='checkers'&&m.cap&&!promoted){
+    const nextCaps=getMoves(m.to.r,m.to.c).filter(x=>x.cap);
+    if(nextCaps.length>0){
+      ckMustChain={r:m.to.r,c:m.to.c};
+      sel={r:m.to.r,c:m.to.c};
+      moves=nextCaps;
+      draw();
+      setTurnText('🔥 กินต่อเนื่องได้อีก! เลือกช่องกินต่อได้เลย');
+      sync('🔥 กินต่อเนื่องได้อีก!');
+      if(!over&&mode==='ai'&&turn==='b')setTimeout(bot,420);
+      return;
+    }
+  }
+  ckMustChain=null;
+
   if(hadCaps.length)huffs=hadCaps.map(x=>(x.r===from.r&&x.c===from.c)?{r:m.to.r,c:m.to.c}:x);
   sel=null;moves=[];const nextTurn=turn==='w'?'b':'w';
   if(gameType==='chess'&&!hasKing(nextTurn)){
@@ -943,6 +1049,14 @@ function step(from,m){
 function doHuff(){const x=huffs[0];if(!x)return;b[x.r][x.c]=null;huffs=[];draw();setTurnText('🦵 หักขาแล้ว!');sync('🦵 หักขาแล้ว!');}
 function bot(){
   if(over||turn!=='b')return;
+  if(gameType==='checkers'&&ckMustChain){
+    const chainMoves=getMoves(ckMustChain.r,ckMustChain.c).filter(x=>x.cap);
+    if(chainMoves.length){
+      step({r:ckMustChain.r,c:ckMustChain.c},chainMoves[Math.floor(Math.random()*chainMoves.length)]);
+      return;
+    }
+    ckMustChain=null;
+  }
   if(gameType==='checkers'&&rule==='huff'&&huffs.length){const x=huffs[0];b[x.r][x.c]=null;huffs=[];draw();setTurnText('🤖 บอทหักขา!');setTimeout(bot,420);return;}
   const all=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s==='b')getMoves(r,c).forEach(m=>all.push({from:{r,c},m}));
   if(!all.length)return;
@@ -1004,8 +1118,8 @@ function checkRPS(){
   else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;addQuestProgress('rps_win3',1,false);rpsResult.textContent='🎉 ชนะรอบนี้!';}
   else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 แพ้รอบนี้!');}
   rpsScoreEl.innerHTML='<div>ชนะ: <b class="text-emerald-400">'+rpsScore.w+'</b></div><div>เสมอ: <b class="text-slate-300">'+rpsScore.d+'</b></div><div>แพ้: <b class="text-rose-400">'+rpsScore.l+'</b></div>';
-    }
-    const HM_WORDS=[{w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'GUITAR',h:'ดนตรี'},{w:'ROCKET',h:'อวกาศ'},{w:'CASTLE',h:'สถานที่'},{w:'DRAGON',h:'แฟนตาซี'}];
+          }
+          const HM_WORDS=[{w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'GUITAR',h:'ดนตรี'},{w:'ROCKET',h:'อวกาศ'},{w:'CASTLE',h:'สถานที่'},{w:'DRAGON',h:'แฟนตาซี'}];
 const HM_STAGES=['  +---+\n  |   |\n      |\n      |\n      |\n=========','  +---+\n  |   |\n  O   |\n      |\n      |\n=========','  +---+\n  |   |\n  O   |\n  |   |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|   |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n========='];
 let hmTarget='APPLE',hmHintTxt='ผลไม้',hmGuessed=new Set(),hmWrong=0;
 function startHangman(m){mode=m;resetHangman();}
@@ -1093,7 +1207,7 @@ function drawUNO(){
   (st.hands[idx]||[]).forEach((c,i)=>{const okC=!st.over&&st.turn===idx&&canPlayUNO(c,st.top),btn=document.createElement('button');btn.className='ucard '+(UNO_BG[c.c]||'bg-slate-700')+(okC?' ring-2 ring-amber-300':' opacity-75');btn.textContent=c.v;btn.onclick=()=>unoPlayAction(i);unoHand.appendChild(btn);});
 }
 
-/* Block Blast ลากวาง + พรีวิวเขียว/แดง + บันทึกและจัดอันดับเฉพาะ ID */
+/* Block Blast ลากวาง + พรีวิวเขียว/แดง + บันทึกและจัดอันดับเฉพาะ ID (แชร์ข้ามเครื่องในห้อง) */
 const BB_COLORS=['#fbbf24','#10b981','#0ea5e9','#f43f5e','#a855f7'];
 const BB_SHAPES=[[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1],[1,1]],[[1,0],[1,1]]];
 let bbGridData=[],bbTray=[],bbSel=0,bbScoreVal=0,bbOver=false,bbDragIdx=-1,bbHover=null;
@@ -1103,7 +1217,11 @@ function hasRealID(){return !isGuestUser&&!!curUser;}
 function saveBBScoreIfID(sc){
   if(!hasRealID()||sc<=0)return;
   const map=getBBScores(),prev=map[curUser]||0;
-  if(sc>prev){map[curUser]=sc;setBBScores(map);}
+  if(sc>prev){
+    map[curUser]=sc;
+    setBBScores(map);
+    shareMyBBScore();
+  }
 }
 function renderBBBoards(){
   const lb1=document.getElementById('bbLeaderboard');
@@ -1150,6 +1268,7 @@ function startBlockBlast(){
   hideAllScreens();
   const box=document.getElementById('bbGame');
   if(box)box.classList.remove('hidden');
+  shareMyBBScore();
   resetBlockBlast();
 }
 function resetBlockBlast(){
@@ -1586,4 +1705,3 @@ function drawWord(){
 </script>
 </body>
 </html>
- 
