@@ -82,12 +82,14 @@
   </div>
 
   <div id="wordOpts" class="hidden space-y-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
-    <div class="text-xs text-center text-slate-300">จำนวนผู้เล่นต่อคำ (1–4 คน • หัวใจคนละ 3)</div>
-    <div class="grid grid-cols-4 gap-2">
-      <button onclick="setPC(1)" id="pc1" class="py-1.5 rounded-lg bg-emerald-600 text-xs font-bold">1 คน</button>
-      <button onclick="setPC(2)" id="pc2" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">2 คน</button>
-      <button onclick="setPC(3)" id="pc3" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">3 คน</button>
-      <button onclick="setPC(4)" id="pc4" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">4 คน</button>
+    <div class="text-xs text-center text-slate-300 font-semibold">โหมดจำนวนผู้เล่นต่อคำ (หัวใจคนละ 3)</div>
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick="setPartyMode('solo')" id="pmSolo" class="py-1.5 rounded-lg bg-emerald-600 text-xs font-bold">1 คน</button>
+      <button onclick="setPartyMode('multi')" id="pmMulti" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">หลายคน</button>
+    </div>
+    <div id="multiStartBox" class="hidden space-y-1.5 pt-1">
+      <button id="hostMultiStartBtn" onclick="hostStartMultiWord()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-extrabold text-slate-950">▶ กดเริ่มเกม (เฉพาะเจ้าของห้อง)</button>
+      <div id="multiStartHint" class="text-[11px] text-center text-slate-400">เมื่อเลือก "หลายคน" เฉพาะเจ้าของห้องจะกดเริ่มเกมได้</div>
     </div>
   </div>
 
@@ -115,12 +117,13 @@
       <input id="codeIn" maxlength="5" placeholder="รหัสห้อง..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase">
       <button onclick="joinRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-sm">เข้าห้อง</button>
     </div>
-    <div id="roomBox" class="hidden text-center bg-slate-900 p-2.5 rounded-xl space-y-1 border border-slate-800">
+    <div id="roomBox" class="hidden text-center bg-slate-900 p-2.5 rounded-xl space-y-1.5 border border-slate-800">
       <div class="text-xs text-slate-400">รหัสห้อง:</div>
       <div id="codeOut" class="text-xl font-bold text-amber-400 tracking-widest"></div>
       <div id="waitTxt" class="text-xs text-indigo-300"></div>
       <div id="serverCountTxt" class="text-xs font-bold text-amber-300"></div>
       <div id="roomMembers" class="text-xs text-emerald-300 font-semibold"></div>
+      <button id="roomHostStartBtn" onclick="hostStartRoomNow()" class="hidden w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950">▶ เริ่มเกมห้องนี้ (เจ้าของห้อง)</button>
     </div>
   </div>
 
@@ -280,9 +283,9 @@
 </div>
 
 <div id="bbDragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2"></div>
-  <script>
+<script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
-let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium';
+let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium',partyMode='solo';
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false;
 let peer=null,conn=null,peerConns=[],isHost=false,wTimer=null,mySlotIdx=0;
 
@@ -298,7 +301,7 @@ function setAuthTab(m){
   authSubmitBtn.textContent=m==='login'?'เข้าสู่ระบบ':'สร้าง ID และบันทึก';
   authSubmitBtn.className='w-full py-2.5 rounded-xl font-bold text-sm '+(m==='login'?'bg-indigo-600':'bg-emerald-600');
 }
-function enterLobby(name,asGuest){curUser=name;isGuestUser=!!asGuest;curUserTxt.textContent=name;authBox.classList.add('hidden');lobby.classList.remove('hidden');renderBBBoards();}
+function enterLobby(name,asGuest){curUser=name;isGuestUser=!!asGuest;curUserTxt.textContent=name;authBox.classList.add('hidden');lobby.classList.remove('hidden');renderBBBoards();syncHostStartUI();}
 function submitAuth(){
   const name=accName.value.trim(),pass=accPass.value;
   if(!name||!pass)return void(authMsg.textContent='กรุณากรอกชื่อและรหัสผ่าน');
@@ -317,18 +320,51 @@ function setBotDiff(d){botDiff=d;bdEasy.className='py-1.5 rounded-lg text-xs fon
 const diffLabel=()=>botDiff==='easy'?'ง่าย':(botDiff==='hard'?'ยาก':'ปานกลาง');
 const outsideName=()=>isGuestUser?'ผู้เยี่ยมชม':(curUser||'ผู้เยี่ยมชม');
 const roomSlotName=i=>isGuestUser?('คนที่ '+Math.min(4,Math.max(1,i))):(curUser||('คนที่ '+Math.min(4,Math.max(1,i))));
+
+function syncHostStartUI(){
+  const inRoom=!roomBox.classList.contains('hidden');
+  roomHostStartBtn.classList.toggle('hidden',!(inRoom&&isHost&&roomNames.length>=2));
+  if(typeof multiStartBox!=='undefined'&&multiStartBox){
+    const showMulti=(gameType==='word'&&partyMode==='multi');
+    multiStartBox.classList.toggle('hidden',!showMulti);
+    if(showMulti){
+      const canStart=!inRoom||isHost;
+      hostMultiStartBtn.classList.toggle('hidden',!canStart);
+      multiStartHint.textContent=inRoom
+        ?(isHost?'คุณคือเจ้าของห้อง กดปุ่มเริ่มเกมได้เมื่อพร้อม':'รอเจ้าของห้องกดปุ่มเริ่มเกม...')
+        :'เลือกโหมด "หลายคน" แล้ว กดเริ่มเกมได้ทันทีหรือสร้างห้องส่วนตัว';
+    }
+  }
+}
+function hostStartRoomNow(){
+  if(!isHost)return;
+  mode='online';
+  startOnlineGame();
+}
+function hostStartMultiWord(){
+  if(roomBox.classList.contains('hidden')){
+    partyMode='multi';
+    startWordMultiLocal();
+    return;
+  }
+  if(!isHost)return;
+  mode='online';
+  startWordOnlineHost();
+}
+
 function renderRoomMembers(){
   serverCountTxt.textContent=roomNames.length?('ผู้เล่นในห้อง: '+roomNames.length+' คน'):'';
   roomMembers.textContent=roomNames.length?('รายชื่อ: '+roomNames.join(' • ')):'';
+  syncHostStartUI();
 }
-function destroyActiveNet(){peerConns.forEach(c=>{try{c.close();}catch(_){}});peerConns=[];conn=null;if(peer){try{peer.destroy();}catch(_){}peer=null;}}
+function destroyActiveNet(){peerConns.forEach(c=>{try{c.close();}catch(_){}});peerConns=[];conn=null;if(peer){try{peer.destroy();}catch(_){}peer=null;}isHost=false;syncHostStartUI();}
 
 function makeRoom(){
   destroyActiveNet();isHost=true;mySide='w';mySlotIdx=0;roomNames=[roomSlotName(1)];
   const code=[...Array(5)].map(()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
   roomBox.classList.remove('hidden');codeOut.textContent=code;
-  const need=(gameType==='word')?Math.max(2,pc):2;
-  waitTxt.textContent='รอผู้เล่นเข้าห้อง ('+roomNames.length+'/'+need+' คน)...';renderRoomMembers();
+  const need=(gameType==='word'&&partyMode==='multi')?2:2;
+  waitTxt.textContent='รอผู้เล่นเข้าห้อง ('+roomNames.length+'/'+need+' คน) • กดเริ่มได้เมื่อพร้อม';renderRoomMembers();
   peer=new Peer('bg-'+code);
   peer.on('connection',c=>attachHostConn(c));
   peer.on('error',err=>{waitTxt.textContent='สร้างไม่สำเร็จ: '+(err&&err.type||'error');});
@@ -352,22 +388,17 @@ function attachHostConn(c){
     c.send({t:'welcome',slotIdx:slot-1,names:roomNames});
     broadcastAll({t:'roster',names:roomNames});
     renderRoomMembers();
-    checkHostReadyToStart();
+    waitTxt.textContent='มีผู้เล่นเข้าห้องแล้ว ('+roomNames.length+' คน) • เจ้าของห้องกดเริ่มเกมได้';
   });
   c.on('data',d=>handleIncomingData(d,c));
 }
 function bindConn(c,label){
-  c.on('open',()=>{mode='online';c.send({t:'join_name',name:outsideName()});waitTxt.textContent='เข้า '+label+' แล้ว รอเริ่มเกม...';});
+  c.on('open',()=>{mode='online';c.send({t:'join_name',name:outsideName()});waitTxt.textContent='เข้า '+label+' แล้ว รอเจ้าของห้องกดเริ่มเกม...';syncHostStartUI();});
   c.on('data',d=>handleIncomingData(d,c));
-}
-function checkHostReadyToStart(){
-  const need=(gameType==='word')?Math.max(2,pc):2;
-  if(roomNames.length<need){waitTxt.textContent='รอผู้เล่นเข้าห้อง ('+roomNames.length+'/'+need+' คน)...';return;}
-  mode='online';startOnlineGame();
 }
 function handleIncomingData(d,fromConn){
   if(!d)return;
-  if(d.t==='welcome'){mySlotIdx=d.slotIdx||1;roomNames=d.names||roomNames;renderRoomMembers();waitTxt.textContent='อยู่ในห้องแล้ว ('+roomNames.length+' คน) รอเริ่มเกม...';}
+  if(d.t==='welcome'){mySlotIdx=d.slotIdx||1;roomNames=d.names||roomNames;renderRoomMembers();waitTxt.textContent='อยู่ในห้องแล้ว ('+roomNames.length+' คน) รอเจ้าของห้องกดเริ่มเกม...';}
   if(d.t==='join_name'&&isHost){const idx=peerConns.indexOf(fromConn);if(idx>=0&&d.name){roomNames[idx+1]=d.name;broadcastAll({t:'roster',names:roomNames});renderRoomMembers();}}
   if(d.t==='roster'){roomNames=d.names||[];renderRoomMembers();}
   if(d.t==='s'){mode='online';gameType=d.g;rule=d.r;b=d.b;turn=d.turn;huffs=d.h||[];over=d.o;sel=null;moves=[];openGame();draw();setTurnText(d.m);}
@@ -408,12 +439,13 @@ function setGame(g){
   rpsBotBtn.classList.toggle('hidden',g!=='rps');
   singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman'&&g!=='blockblast');
   if(g==='blockblast')renderBBBoards();
+  syncHostStartUI();
 }
 function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
 function startLocal(m){destroyActiveNet();mode=m;mySide='w';if(gameType==='xo')return startXO(m);if(gameType==='uno')return startUNO(m);if(gameType==='snakes')return startSnakes(m);if(gameType==='tycoon')return startTycoon(m);resetBoard();openGame();}
-function startSingleLocal(){destroyActiveNet();if(gameType==='word')startWordLocal();else if(gameType==='hangman')startHangman('local');else if(gameType==='blockblast')startBlockBlast();}
+function startSingleLocal(){destroyActiveNet();if(gameType==='word'){if(partyMode==='multi')startWordMultiLocal();else startWordLocal();}else if(gameType==='hangman')startHangman('local');else if(gameType==='blockblast')startBlockBlast();}
 function openGame(){hideAllScreens();game.classList.remove('hidden');infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+(mode==='ai'?('บอท:'+diffLabel()):mode.toUpperCase());draw();setTurnText();}
-function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();}
+function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();syncHostStartUI();}
 
 function resetBoard(){
   turn='w';sel=null;moves=[];huffs=[];over=false;huffBar.classList.add('hidden');
@@ -560,8 +592,8 @@ function checkRPS(){
   else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;rpsResult.textContent='🎉 ชนะรอบนี้!';}
   else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 แพ้รอบนี้!');}
   rpsScoreEl.innerHTML='<div>ชนะ: <b class="text-emerald-400">'+rpsScore.w+'</b></div><div>เสมอ: <b class="text-slate-300">'+rpsScore.d+'</b></div><div>แพ้: <b class="text-rose-400">'+rpsScore.l+'</b></div>';
-    }
-    const HM_WORDS=[{w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'GUITAR',h:'ดนตรี'},{w:'ROCKET',h:'อวกาศ'},{w:'CASTLE',h:'สถานที่'},{w:'DRAGON',h:'แฟนตาซี'}];
+  }
+  const HM_WORDS=[{w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'GUITAR',h:'ดนตรี'},{w:'ROCKET',h:'อวกาศ'},{w:'CASTLE',h:'สถานที่'},{w:'DRAGON',h:'แฟนตาซี'}];
 const HM_STAGES=['  +---+\n  |   |\n      |\n      |\n      |\n=========','  +---+\n  |   |\n  O   |\n      |\n      |\n=========','  +---+\n  |   |\n  O   |\n  |   |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|   |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n========='];
 let hmTarget='APPLE',hmHintTxt='ผลไม้',hmGuessed=new Set(),hmWrong=0;
 function startHangman(m){mode=m;resetHangman();}
@@ -1001,24 +1033,38 @@ function endTycoonTurn(){
   if(!st.over&&mode==='ai'&&st.turn===1)setTimeout(rollTycoon,500);
 }
 
+/* ต่อคำ: โหมด 1 คน หรือ หลายคน */
 let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false,usedWords=new Set();
 const TH_OK=/^[ก-ฮะ-ูเ-ไ็่้๊๋์]$/;
 const TH_WORDS=new Set(['กา','กาก','กาง','กิน','กู้','เก่ง','เกาะ','ไกล','ไก่','ขา','ขาย','ข่าว','ไข่','ของ','คน','คำ','คิด','คืน','ใจ','จาน','ช้าง','ช้า','ซื้อ','ดี','ดู','เดิน','เดือน','ต้น','ตัว','ตา','ตื่น','ตี','เต่า','ถุง','ทำ','ที','ทุก','ไทย','นก','นอน','น้ำ','นิ้ว','ใน','บิน','ใบ','ปลา','ปู','เป็น','เปิด','ไป','ผี','ฝน','พัด','พ่อ','พี่','พูด','ไฟ','มด','มา','ม้า','มี','มือ','แม่','ไม้','ยก','ยิ้ม','รถ','รัก','รับ','ลง','ลม','ลอย','เล่น','วัน','ว่าย','วิ่ง','เวลา','แสง','ใส่','หก','หนู','หมอ','หมา','หัว','หิว','ใหญ่','ใหม่','ให้','ออก','อาย','อิ่ม','เอา','ไอ']);
-function setPC(n){pc=n;[1,2,3,4].forEach(i=>document.getElementById('pc'+i).className='py-1.5 rounded-lg text-xs font-bold '+(i===n?'bg-emerald-600':'bg-slate-800'));}
-function showWordScreen(){hideAllScreens();wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':'LOCAL');}
+function setPartyMode(m){
+  partyMode=(m==='multi')?'multi':'solo';
+  pc=partyMode==='multi'?2:1;
+  pmSolo.className='py-1.5 rounded-lg text-xs font-bold '+(partyMode==='solo'?'bg-emerald-600':'bg-slate-800');
+  pmMulti.className='py-1.5 rounded-lg text-xs font-bold '+(partyMode==='multi'?'bg-amber-600 text-slate-950':'bg-slate-800');
+  syncHostStartUI();
+}
+function setPC(n){pc=n;setPartyMode(n>1?'multi':'solo');}
+function showWordScreen(){hideAllScreens();wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':(partyMode==='multi'?'หลายคน':'1 คน'));}
 function startWordLocal(){
-  mode='local';pl=[];usedWords=new Set();
-  for(let i=0;i<pc;i++)pl.push({name:i===0?outsideName():('ผู้เล่น '+(i+1)),hp:3,bot:false});
-  if(pc===1)pl.push({name:'บอท ('+diffLabel()+')',hp:3,bot:true});
-  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกม! คนละ 3 หัวใจ');
+  mode='local';partyMode='solo';pc=1;pl=[];usedWords=new Set();
+  pl.push({name:outsideName(),hp:3,bot:false});
+  pl.push({name:'บอท ('+diffLabel()+')',hp:3,bot:true});
+  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกมโหมด 1 คน! คนละ 3 หัวใจ');
+}
+function startWordMultiLocal(){
+  mode='local';partyMode='multi';pl=[];usedWords=new Set();
+  pl.push({name:outsideName(),hp:3,bot:false});
+  pl.push({name:'ผู้เล่น 2',hp:3,bot:false});
+  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกมโหมดหลายคน! คนละ 3 หัวใจ');
 }
 function startWordOnlineHost(){
   mode='online';usedWords=new Set();
-  const total=Math.max(2,Math.min(4,pc));
+  const total=Math.max(2,roomNames.length);
   pl=[];for(let i=0;i<total;i++)pl.push({name:roomNames[i]||roomSlotName(i+1),hp:3,bot:false});
-  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('ครบ '+total+' คนแล้ว! เริ่มต่อคำ');
+  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เจ้าของห้องเริ่มเกมต่อคำ ('+total+' คน)');
 }
-function restartWord(){if(mode==='online'){if(isHost)startWordOnlineHost();}else startWordLocal();}
+function restartWord(){if(mode==='online'){if(isHost)startWordOnlineHost();}else if(partyMode==='multi')startWordMultiLocal();else startWordLocal();}
 function nextAlive(from){for(let s=1;s<=pl.length;s++){const i=(from+s)%pl.length;if(pl[i].hp>0)return i;}return -1;}
 function syncWordState(msg){if(mode==='online'&&isHost)broadcastAll({t:'w',pl,wt,wStart,wWord,wRem,wEnd,msg,used:[...usedWords]});}
 function dealPrompt(msg){
