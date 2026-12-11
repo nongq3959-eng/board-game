@@ -72,6 +72,8 @@
     <button id="gHm" onclick="setGame('hangman')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold">🪢 Hangman</button>
     <button id="gUno" onclick="setGame('uno')" class="col-span-2 p-2 rounded-xl bg-slate-800 text-xs font-bold">🃏 UNO</button>
     <button id="gBb" onclick="setGame('blockblast')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold text-amber-300">🧱 Block Blast</button>
+    <button id="gSn" onclick="setGame('snakes')" class="p-2 rounded-xl bg-slate-800 text-xs font-bold text-emerald-300">🐍 บันไดงู</button>
+    <button id="gTy" onclick="setGame('tycoon')" class="col-span-2 p-2 rounded-xl bg-slate-800 text-xs font-bold text-amber-300">🏙️ เกมเศรษฐี</button>
   </div>
 
   <div id="ruleBox" class="grid grid-cols-2 gap-2">
@@ -245,8 +247,40 @@
   </div>
 </div>
 
+<div id="snGame" class="hidden w-full max-w-md space-y-2.5 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <div class="flex justify-between items-center">
+    <button onclick="goLobby()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">← ออก</button>
+    <span id="snTitle" class="text-xs font-bold text-emerald-300">🐍 บันไดงู</span>
+    <button onclick="resetSnakes()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">เริ่มใหม่</button>
+  </div>
+  <div id="snStatus" class="text-center text-xs font-bold bg-slate-950 py-2 rounded-xl border border-slate-800 text-amber-300"></div>
+  <div id="snBoard" class="g8 w-full rounded-xl overflow-hidden border-4 border-slate-800 bg-slate-950"></div>
+  <div class="flex items-center justify-between gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+    <div id="snDice" class="text-2xl font-extrabold text-amber-300">🎲 -</div>
+    <button id="snRollBtn" onclick="rollSnakes()" class="px-4 py-2 rounded-xl bg-emerald-600 font-bold text-sm">ทอยเต๋า</button>
+  </div>
+  <div id="snLog" class="text-xs text-slate-300 bg-slate-950 p-2.5 rounded-xl border border-slate-800 min-h-[38px]"></div>
+</div>
+
+<div id="tyGame" class="hidden w-full max-w-md space-y-2.5 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+  <div class="flex justify-between items-center">
+    <button onclick="goLobby()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">← ออก</button>
+    <span id="tyTitle" class="text-xs font-bold text-amber-300">🏙️ เกมเศรษฐี</span>
+    <button onclick="resetTycoon()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">เริ่มใหม่</button>
+  </div>
+  <div id="tyMoney" class="grid grid-cols-2 gap-2 text-xs"></div>
+  <div id="tyStatus" class="text-center text-xs font-bold bg-slate-950 py-2 rounded-xl border border-slate-800 text-emerald-300"></div>
+  <div id="tyBoard" class="grid grid-cols-4 gap-1.5 bg-slate-950 p-2 rounded-xl border border-slate-800"></div>
+  <div id="tyActions" class="flex flex-wrap gap-2 justify-center">
+    <button id="tyRollBtn" onclick="rollTycoon()" class="px-3.5 py-2 rounded-xl bg-indigo-600 font-bold text-xs">🎲 ทอยเต๋าเดิน</button>
+    <button id="tyBuyBtn" onclick="buyTycoonProp()" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 font-bold text-xs">🏠 ซื้อที่ดิน</button>
+    <button id="tyEndBtn" onclick="endTycoonTurn()" class="hidden px-3.5 py-2 rounded-xl bg-amber-600 font-bold text-xs">จบตา</button>
+  </div>
+  <div id="tyLog" class="text-xs text-slate-300 bg-slate-950 p-2.5 rounded-xl border border-slate-800 min-h-[42px]"></div>
+</div>
+
 <div id="bbDragGhost" class="hidden fixed pointer-events-none z-50 -translate-x-1/2 -translate-y-1/2"></div>
-    <script>
+  <script>
 const GLY={wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
 let authMode='login',curUser=null,isGuestUser=false,roomNames=[],botDiff='medium';
 let gameType='checkers',rule='huff',mode='local',mySide='w',turn='w',b=[],sel=null,moves=[],huffs=[],over=false;
@@ -345,6 +379,8 @@ function handleIncomingData(d,fromConn){
   if(d.t==='hm'){gameType='hangman';mode='online';hmTarget=d.word;hmHintTxt=d.hint;hmGuessed=new Set(d.g);hmWrong=d.wrong;hideAllScreens();hmGame.classList.remove('hidden');drawHangman();}
   if(d.t==='uno'){gameType='uno';mode='online';unoState=d.st;hideAllScreens();unoGame.classList.remove('hidden');drawUNO();}
   if(d.t==='uno_act'&&isHost){const idx=Math.max(1,peerConns.indexOf(fromConn)+1);handleUNOAction(d.act,idx);}
+  if(d.t==='sn'){gameType='snakes';mode='online';snPos=d.pos;snTurn=d.turn;snOver=d.over;snDiceVal=d.dice;snLog.textContent=d.log||'';hideAllScreens();snGame.classList.remove('hidden');drawSnakes();}
+  if(d.t==='ty'){gameType='tycoon';mode='online';tyState=d.st;hideAllScreens();tyGame.classList.remove('hidden');drawTycoon();}
 }
 function startOnlineGame(){
   mode='online';broadcastAll({t:'roster',names:roomNames});
@@ -353,26 +389,28 @@ function startOnlineGame(){
   else if(gameType==='rps')startRPS('online');
   else if(gameType==='hangman')startHangman('online');
   else if(gameType==='uno')startUNO('online');
+  else if(gameType==='snakes')startSnakes('online');
+  else if(gameType==='tycoon')startTycoon('online');
   else{resetBoard();openGame();sync();}
 }
 function sync(m=''){if(mode==='online')broadcastAll({t:'s',g:gameType,r:rule,b,turn,h:huffs,o:over,m});}
-function hideAllScreens(){[authBox,lobby,game,wordGame,xoGame,rpsGame,hmGame,unoGame,bbGame].forEach(el=>el.classList.add('hidden'));}
+function hideAllScreens(){[authBox,lobby,game,wordGame,xoGame,rpsGame,hmGame,unoGame,bbGame,snGame,tyGame].forEach(el=>el.classList.add('hidden'));}
 function setGame(g){
   gameType=g;
-  const map={checkers:gCk,chess:gCh,word:gWd,xo:gXo,rps:gRps,hangman:gHm,uno:gUno,blockblast:gBb};
-  Object.entries(map).forEach(([k,btn])=>btn.className='p-2 rounded-xl text-xs font-bold '+(k===g?'bg-indigo-600':'bg-slate-800')+(k==='blockblast'?' text-amber-300':''));
+  const map={checkers:gCk,chess:gCh,word:gWd,xo:gXo,rps:gRps,hangman:gHm,uno:gUno,blockblast:gBb,snakes:gSn,tycoon:gTy};
+  Object.entries(map).forEach(([k,btn])=>btn.className='p-2 rounded-xl text-xs font-bold '+(k===g?'bg-indigo-600':'bg-slate-800')+(k==='blockblast'||k==='tycoon'?' text-amber-300':(k==='snakes'?' text-emerald-300':'')));
   ruleBox.classList.toggle('hidden',g!=='checkers');
   wordOpts.classList.toggle('hidden',g!=='word');
   unoOpts.classList.toggle('hidden',g!=='uno');
   bbBoardBox.classList.toggle('hidden',g!=='blockblast');
-  const twoMode=['checkers','chess','xo','uno'].includes(g);
+  const twoMode=['checkers','chess','xo','uno','snakes','tycoon'].includes(g);
   localBtns.classList.toggle('hidden',!twoMode);
   rpsBotBtn.classList.toggle('hidden',g!=='rps');
   singleLocalBtn.classList.toggle('hidden',g!=='word'&&g!=='hangman'&&g!=='blockblast');
   if(g==='blockblast')renderBBBoards();
 }
 function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'bg-amber-600 font-bold':'bg-slate-800');rNm.className='p-2 rounded-xl text-xs '+(r==='normal'?'bg-emerald-600 font-bold':'bg-slate-800');}
-function startLocal(m){destroyActiveNet();mode=m;mySide='w';if(gameType==='xo')return startXO(m);if(gameType==='uno')return startUNO(m);resetBoard();openGame();}
+function startLocal(m){destroyActiveNet();mode=m;mySide='w';if(gameType==='xo')return startXO(m);if(gameType==='uno')return startUNO(m);if(gameType==='snakes')return startSnakes(m);if(gameType==='tycoon')return startTycoon(m);resetBoard();openGame();}
 function startSingleLocal(){destroyActiveNet();if(gameType==='word')startWordLocal();else if(gameType==='hangman')startHangman('local');else if(gameType==='blockblast')startBlockBlast();}
 function openGame(){hideAllScreens();game.classList.remove('hidden');infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+(mode==='ai'?('บอท:'+diffLabel()):mode.toUpperCase());draw();setTurnText();}
 function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();}
@@ -522,8 +560,8 @@ function checkRPS(){
   else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;rpsResult.textContent='🎉 ชนะรอบนี้!';}
   else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 แพ้รอบนี้!');}
   rpsScoreEl.innerHTML='<div>ชนะ: <b class="text-emerald-400">'+rpsScore.w+'</b></div><div>เสมอ: <b class="text-slate-300">'+rpsScore.d+'</b></div><div>แพ้: <b class="text-rose-400">'+rpsScore.l+'</b></div>';
-}
-  const HM_WORDS=[{w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'GUITAR',h:'ดนตรี'},{w:'ROCKET',h:'อวกาศ'},{w:'CASTLE',h:'สถานที่'},{w:'DRAGON',h:'แฟนตาซี'}];
+    }
+    const HM_WORDS=[{w:'APPLE',h:'ผลไม้'},{w:'BANANA',h:'ผลไม้'},{w:'TIGER',h:'สัตว์'},{w:'ELEPHANT',h:'สัตว์'},{w:'GUITAR',h:'ดนตรี'},{w:'ROCKET',h:'อวกาศ'},{w:'CASTLE',h:'สถานที่'},{w:'DRAGON',h:'แฟนตาซี'}];
 const HM_STAGES=['  +---+\n  |   |\n      |\n      |\n      |\n=========','  +---+\n  |   |\n  O   |\n      |\n      |\n=========','  +---+\n  |   |\n  O   |\n  |   |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|   |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n=========','  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n========='];
 let hmTarget='APPLE',hmHintTxt='ผลไม้',hmGuessed=new Set(),hmWrong=0;
 function startHangman(m){mode=m;resetHangman();}
@@ -592,6 +630,7 @@ function drawUNO(){
   unoTopCard.className='ucard '+(UNO_BG[st.top.c]||'bg-slate-700');unoTopCard.textContent=st.top.v;unoMsg.textContent=st.msg||'';unoHand.innerHTML='';
   (st.hands[idx]||[]).forEach((c,i)=>{const okC=!st.over&&st.turn===idx&&canPlayUNO(c,st.top),btn=document.createElement('button');btn.className='ucard '+(UNO_BG[c.c]||'bg-slate-700')+(okC?' ring-2 ring-amber-300':' opacity-75');btn.textContent=c.v;btn.onclick=()=>unoPlayAction(i);unoHand.appendChild(btn);});
 }
+
 /* Block Blast ลากวาง + พรีวิวเขียว/แดง + บันทึกและจัดอันดับเฉพาะ ID */
 const BB_COLORS=['#fbbf24','#10b981','#0ea5e9','#f43f5e','#a855f7'];
 const BB_SHAPES=[[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1],[1,1]],[[1,0],[1,1]]];
@@ -800,6 +839,166 @@ function drawBlockBlast(){
     const msg=document.getElementById('bbMsg');
     if(msg)msg.textContent='เกิดข้อผิดพลาดในการวาดถาด: '+(err&&err.message?err.message:err);
   }
+}
+
+/* บันไดงู (กระดาน 8x8 ช่อง 1..64) */
+const SN_JUMPS={3:22,8:26,20:29,28:55,37:60,17:4,19:7,21:9,43:34,50:12,54:31,62:18,63:44};
+let snPos=[1,1],snTurn=0,snOver=false,snDiceVal='-';
+function startSnakes(m){mode=m;hideAllScreens();snGame.classList.remove('hidden');snTitle.textContent='🐍 บันไดงู • '+(m==='ai'?('บอท:'+diffLabel()):m.toUpperCase());resetSnakes();}
+function resetSnakes(){
+  if(mode==='online'&&!isHost)return;
+  snPos=[1,1];snTurn=0;snOver=false;snDiceVal='-';
+  snLog.textContent='ถึงช่อง 64 ก่อนชนะ! (ขึ้นบันได / โดนงูเลื่อนอัตโนมัติ)';
+  drawSnakes();
+  if(mode==='online')broadcastAll({t:'sn',pos:snPos,turn:snTurn,over:snOver,dice:snDiceVal,log:snLog.textContent});
+  if(mode==='ai'&&snTurn===1)setTimeout(rollSnakes,500);
+}
+function drawSnakes(){
+  const p0=(mode==='online')?(roomNames[0]||roomSlotName(1)):outsideName();
+  const p1=(mode==='online')?(roomNames[1]||roomSlotName(2)):(mode==='ai'?('บอท ('+diffLabel()+')'):'ผู้เล่น 2');
+  snStatus.textContent=snOver?'จบเกม!':('ตาของ: '+(snTurn===0?p0:p1)+' | '+p0+' ช่อง '+snPos[0]+' • '+p1+' ช่อง '+snPos[1]);
+  snDice.textContent='🎲 '+snDiceVal;
+  const canAct=!snOver&&((mode==='local')||(mode==='ai'&&snTurn===0)||(mode==='online'&&snTurn===mySlotIdx));
+  snRollBtn.disabled=!canAct;
+  snBoard.innerHTML='';
+  for(let r=0;r<8;r++){
+    const rowFromBottom=7-r;
+    for(let c=0;c<8;c++){
+      const colInRow=(rowFromBottom%2===0)?c:(7-c);
+      const num=rowFromBottom*8+colInRow+1;
+      const cell=document.createElement('div');
+      cell.className='c text-[11px] font-bold border border-slate-800/70 '+((r+c)%2?'bg-slate-900 text-slate-300':'bg-slate-800/80 text-slate-200');
+      const jump=SN_JUMPS[num];
+      let tag='';
+      if(jump)tag=jump>num?('🪜'+jump):('🐍'+jump);
+      const tokens=(snPos[0]===num?'🔵':'')+(snPos[1]===num?'🔴':'');
+      cell.innerHTML='<span class="absolute top-0.5 left-1 text-[9px] opacity-75">'+num+'</span>'+(tag?'<span class="text-[10px]">'+tag+'</span>':'')+(tokens?'<span class="text-xs leading-none">'+tokens+'</span>':'');
+      snBoard.appendChild(cell);
+    }
+  }
+}
+function rollSnakes(){
+  if(snOver)return;
+  const canAct=(mode==='local')||(mode==='ai')||(mode==='online'&&snTurn===mySlotIdx);
+  if(!canAct)return;
+  const d=Math.floor(Math.random()*6)+1;snDiceVal=String(d);
+  const actorName=snTurn===0?((mode==='online')?(roomNames[0]||roomSlotName(1)):outsideName()):((mode==='online')?(roomNames[1]||roomSlotName(2)):(mode==='ai'?('บอท ('+diffLabel()+')'):'ผู้เล่น 2'));
+  let next=snPos[snTurn]+d;
+  if(next>64)next=64-(next-64);
+  let extra='';
+  if(SN_JUMPS[next]){
+    const dest=SN_JUMPS[next];
+    extra=dest>next?(' ขึ้นบันไดไป '+dest+'!'):(' โดนงูลงไป '+dest+'!');
+    next=dest;
+  }
+  snPos[snTurn]=next;
+  if(next===64){snOver=true;snLog.textContent='🏆 '+actorName+' ทอยได้ '+d+' ถึงช่อง 64 ชนะแล้ว!';}
+  else{snLog.textContent=actorName+' ทอยได้ '+d+' ไปช่อง '+next+extra;snTurn=snTurn===0?1:0;}
+  drawSnakes();
+  if(mode==='online')broadcastAll({t:'sn',pos:snPos,turn:snTurn,over:snOver,dice:snDiceVal,log:snLog.textContent});
+  if(!snOver&&mode==='ai'&&snTurn===1)setTimeout(rollSnakes,550);
+}
+
+/* เกมเศรษฐี (12 ช่อง ซื้อที่ดิน จ่ายค่าผ่านทาง และรับเงินผ่านจุดเริ่ม) */
+const TY_TILES=[
+  {name:'จุดเริ่ม',price:0,rent:0,owner:-1},
+  {name:'ซอยหมู',price:120,rent:45,owner:-1},
+  {name:'ร้านกาแฟ',price:150,rent:55,owner:-1},
+  {name:'ตลาดนัด',price:180,rent:70,owner:-1},
+  {name:'สวนสาธารณะ',price:200,rent:80,owner:-1},
+  {name:'ถนนสายหลัก',price:240,rent:95,owner:-1},
+  {name:'ห้างสรรพสินค้า',price:280,rent:115,owner:-1},
+  {name:'ท่าเรือ',price:260,rent:105,owner:-1},
+  {name:'โรงแรม',price:320,rent:135,owner:-1},
+  {name:'สนามบิน',price:350,rent:150,owner:-1},
+  {name:'ธนาคาร',price:0,rent:0,owner:-1},
+  {name:'แลนด์มาร์ก',price:400,rent:180,owner:-1}
+];
+let tyState=null;
+function startTycoon(m){mode=m;hideAllScreens();tyGame.classList.remove('hidden');tyTitle.textContent='🏙️ เกมเศรษฐี • '+(m==='ai'?('บอท:'+diffLabel()):m.toUpperCase());resetTycoon();}
+function resetTycoon(){
+  if(mode==='online'&&!isHost)return;
+  const p0=(mode==='online')?(roomNames[0]||roomSlotName(1)):outsideName();
+  const p1=(mode==='online')?(roomNames[1]||roomSlotName(2)):(mode==='ai'?('บอท ('+diffLabel()+')'):'ผู้เล่น 2');
+  tyState={
+    names:[p0,p1],
+    cash:[1200,1200],
+    pos:[0,0],
+    tiles:TY_TILES.map(t=>({...t})),
+    turn:0,
+    rolled:false,
+    over:false,
+    log:'เริ่มเกมเศรษฐี! คนละ ฿1,200 ผ่านจุดเริ่มรับ ฿200'
+  };
+  drawTycoon();
+  if(mode==='online')broadcastAll({t:'ty',st:tyState});
+  if(mode==='ai'&&tyState.turn===1)setTimeout(rollTycoon,500);
+}
+function drawTycoon(){
+  const st=tyState;if(!st)return;
+  tyMoney.innerHTML=st.names.map((nm,i)=>'<div class="p-2 rounded-xl border '+(i===st.turn&&!st.over?'bg-indigo-950 border-amber-400':'bg-slate-950 border-slate-800')+'"><div class="font-bold truncate">'+nm+'</div><div class="text-emerald-400 font-extrabold">฿'+st.cash[i]+'</div></div>').join('');
+  tyStatus.textContent=st.over?'จบเกม!':('ตาของ: '+st.names[st.turn]);
+  tyLog.textContent=st.log;
+  tyBoard.innerHTML='';
+  st.tiles.forEach((t,idx)=>{
+    const ownTag=t.owner===0?'<span class="text-sky-400 font-bold">[P1]</span>':(t.owner===1?'<span class="text-rose-400 font-bold">[P2]</span>':'');
+    const tok=(st.pos[0]===idx?'🔵':'')+(st.pos[1]===idx?'🔴':'');
+    const card=document.createElement('div');
+    card.className='p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[10px] flex flex-col justify-between min-h-[54px]';
+    card.innerHTML='<div class="font-bold truncate">'+t.name+'</div><div class="text-amber-300">'+(t.price?('฿'+t.price+' • ค่าผ่าน฿'+t.rent):'พิเศษ')+'</div><div class="flex justify-between items-center"><span>'+ownTag+'</span><span>'+tok+'</span></div>';
+    tyBoard.appendChild(card);
+  });
+  const myTurn=!st.over&&((mode==='local')||(mode==='ai'&&st.turn===0)||(mode==='online'&&st.turn===mySlotIdx));
+  const curTile=st.tiles[st.pos[st.turn]];
+  const canBuy=myTurn&&st.rolled&&curTile&&curTile.price>0&&curTile.owner===-1&&st.cash[st.turn]>=curTile.price;
+  tyRollBtn.classList.toggle('hidden',!myTurn||st.rolled);
+  tyBuyBtn.classList.toggle('hidden',!canBuy);
+  tyEndBtn.classList.toggle('hidden',!myTurn||!st.rolled);
+}
+function rollTycoon(){
+  const st=tyState;if(!st||st.over||st.rolled)return;
+  const canAct=(mode==='local')||(mode==='ai')||(mode==='online'&&st.turn===mySlotIdx);
+  if(!canAct)return;
+  const d=Math.floor(Math.random()*6)+1,idx=st.turn,opp=idx===0?1:0;
+  const oldPos=st.pos[idx],newPos=(oldPos+d)%st.tiles.length;
+  if(oldPos+d>=st.tiles.length){st.cash[idx]+=200;}
+  st.pos[idx]=newPos;st.rolled=true;
+  const tile=st.tiles[newPos];
+  let msg=st.names[idx]+' ทอยได้ '+d+' ลงที่ "'+tile.name+'"';
+  if(oldPos+d>=st.tiles.length)msg+=' (+฿200 ผ่านจุดเริ่ม)';
+  if(newPos===10){st.cash[idx]+=100;msg+=' รับโบนัสธนาคาร +฿100!';}
+  else if(tile.owner!==-1&&tile.owner!==idx){
+    const pay=Math.min(st.cash[idx],tile.rent);
+    st.cash[idx]-=pay;st.cash[tile.owner]+=pay;
+    msg+=' จ่ายค่าผ่านทาง ฿'+pay+' ให้ '+st.names[tile.owner];
+    if(st.cash[idx]<=0){st.over=true;msg+=' • 🏆 '+st.names[opp]+' ชนะ!';}
+  }
+  st.log=msg;drawTycoon();
+  if(mode==='online')broadcastAll({t:'ty',st:tyState});
+  if(!st.over&&mode==='ai'&&idx===1){
+    setTimeout(()=>{
+      const cur=st.tiles[st.pos[1]];
+      if(cur&&cur.price>0&&cur.owner===-1&&st.cash[1]>=cur.price+200)buyTycoonProp();
+      else endTycoonTurn();
+    },500);
+  }
+}
+function buyTycoonProp(){
+  const st=tyState;if(!st||st.over||!st.rolled)return;
+  const idx=st.turn,tile=st.tiles[st.pos[idx]];
+  if(!tile||tile.price<=0||tile.owner!==-1||st.cash[idx]<tile.price)return;
+  st.cash[idx]-=tile.price;tile.owner=idx;
+  st.log=st.names[idx]+' ซื้อ "'+tile.name+'" สำเร็จ (฿'+tile.price+')';
+  drawTycoon();
+  if(mode==='online')broadcastAll({t:'ty',st:tyState});
+}
+function endTycoonTurn(){
+  const st=tyState;if(!st||st.over||!st.rolled)return;
+  st.rolled=false;st.turn=st.turn===0?1:0;
+  st.log='ถึงตา '+st.names[st.turn];
+  drawTycoon();
+  if(mode==='online')broadcastAll({t:'ty',st:tyState});
+  if(!st.over&&mode==='ai'&&st.turn===1)setTimeout(rollTycoon,500);
 }
 
 let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false,usedWords=new Set();
