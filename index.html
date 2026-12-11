@@ -23,6 +23,20 @@
 .bb-piece-slot{background:#0f172a;border:2px solid #334155;border-radius:12px;min-height:74px;display:flex;align-items:center;justify-content:center;padding:8px;touch-action:none;user-select:none;cursor:grab}
 .bb-piece-slot.active{border-color:#fbbf24;background:#1e1b4b}
 .bb-piece-slot.done{opacity:.25;pointer-events:none}
+
+/* กรอบชื่อและสีชื่อ */
+.nf-none{border:1px solid #334155;background:#020617}
+.nf-gold{border:2px solid #fbbf24;background:linear-gradient(90deg,#451a03,#78350f,#451a03);box-shadow:0 0 10px rgba(251,191,36,.35)}
+.nf-cyan{border:2px solid #22d3ee;background:linear-gradient(90deg,#083344,#164e63,#083344);box-shadow:0 0 10px rgba(34,211,238,.35)}
+.nf-rose{border:2px solid #fb7185;background:linear-gradient(90deg,#4c0519,#881337,#4c0519);box-shadow:0 0 10px rgba(251,113,133,.35)}
+.nf-royal{border:2px solid #c084fc;background:linear-gradient(90deg,#2e1065,#581c87,#2e1065);box-shadow:0 0 12px rgba(192,132,252,.4)}
+
+.nc-emerald{color:#34d399}
+.nc-gold{color:#fbbf24;text-shadow:0 0 8px rgba(251,191,36,.4)}
+.nc-sky{color:#38bdf8;text-shadow:0 0 8px rgba(56,189,248,.4)}
+.nc-pink{color:#f472b6;text-shadow:0 0 8px rgba(244,114,182,.4)}
+.nc-lime{color:#a3e635;text-shadow:0 0 8px rgba(163,230,53,.35)}
+.nc-rainbow{background:linear-gradient(90deg,#f87171,#fbbf24,#34d399,#38bdf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
 </style>
 </head>
 <body class="bg-slate-950 text-white min-h-screen p-3 flex flex-col items-center">
@@ -49,9 +63,44 @@
 </div>
 
 <div id="lobby" class="hidden w-full max-w-md space-y-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
-  <div class="flex justify-between items-center bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
-    <span class="text-xs text-slate-300">ผู้เล่น: <b id="curUserTxt" class="text-emerald-400"></b></span>
-    <button onclick="logoutAcc()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs text-rose-300">เปลี่ยน ID</button>
+  <div class="flex justify-between items-center bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 gap-2">
+    <div id="userBadge" class="px-2.5 py-1 rounded-lg text-xs nf-none flex items-center gap-1.5 truncate">
+      <span class="text-slate-400">ผู้เล่น:</span>
+      <b id="curUserTxt" class="nc-emerald font-extrabold truncate"></b>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold">🪙 <span id="bobbetBalance">0</span> Bobbet</span>
+      <button onclick="logoutAcc()" class="px-2 py-1 bg-slate-800 rounded-lg text-[11px] text-rose-300">เปลี่ยน ID</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2">
+    <button id="navShopBtn" onclick="toggleLobbyPanel('shop')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300">🛍️ ร้านค้ากรอบ/สีชื่อ</button>
+    <button id="navQuestBtn" onclick="toggleLobbyPanel('quest')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300">🎯 ภารกิจรายวัน (<span id="questResetLbl"></span>)</button>
+  </div>
+
+  <div id="shopPanel" class="hidden bg-slate-950 p-3 rounded-xl border border-amber-500/40 space-y-3">
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-extrabold text-amber-300">🛍️ ร้านค้ากรอบชื่อ & สีชื่อ</span>
+      <span class="text-[11px] text-slate-400">สกุลเงิน: Bobbet</span>
+    </div>
+    <div class="space-y-1.5">
+      <div class="text-[11px] font-bold text-slate-300">กรอบใส่ชื่อ</div>
+      <div id="shopFramesList" class="grid grid-cols-1 gap-1.5 text-xs"></div>
+    </div>
+    <div class="space-y-1.5">
+      <div class="text-[11px] font-bold text-slate-300">สีชื่อหลากหลายสี</div>
+      <div id="shopColorsList" class="grid grid-cols-1 gap-1.5 text-xs"></div>
+    </div>
+    <div id="shopMsg" class="text-[11px] text-center text-amber-300 min-h-[16px]"></div>
+  </div>
+
+  <div id="questPanel" class="hidden bg-slate-950 p-3 rounded-xl border border-emerald-500/40 space-y-2">
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-extrabold text-emerald-300">🎯 ภารกิจแต่ละเกม (รีเซ็ตทุก 1 วัน)</span>
+      <span id="questDayTag" class="text-[11px] text-amber-300 font-bold"></span>
+    </div>
+    <div id="questList" class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-0.5"></div>
   </div>
 
   <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
@@ -86,6 +135,9 @@
     <div class="grid grid-cols-2 gap-2">
       <button onclick="setPartyMode('solo')" id="pmSolo" class="py-1.5 rounded-lg bg-emerald-600 text-xs font-bold">1 คน</button>
       <button onclick="setPartyMode('multi')" id="pmMulti" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold">หลายคน</button>
+    </div>
+    <div id="soloBotBox" class="space-y-1 pt-1">
+      <button onclick="startSoloBotAction()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">🤖 เริ่มเล่น 1 คนกับบอท</button>
     </div>
     <div id="multiStartBox" class="hidden space-y-1.5 pt-1">
       <button id="hostMultiStartBtn" onclick="hostStartMultiAction()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-slate-950">▶ กดเริ่มเกม (เฉพาะเจ้าของห้อง)</button>
@@ -124,8 +176,8 @@
   </div>
   <button id="rpsBotBtn" onclick="startRPS('ai')" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">🤖 เล่นเป่ายิ้งฉุบกับบอท</button>
   <button id="singleLocalBtn" onclick="startSingleLocal()" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-sm">▶ เล่นบนเครื่องนี้</button>
-</div>
-<div id="game" class="hidden w-full max-w-md space-y-2.5">
+  </div>
+  <div id="game" class="hidden w-full max-w-md space-y-2.5">
   <div class="flex justify-between items-center bg-slate-900 p-2.5 rounded-xl border border-slate-800">
     <button onclick="goLobby()" class="px-2.5 py-1 bg-slate-800 rounded-lg text-xs">← ออก</button>
     <span id="infoTxt" class="text-xs font-bold text-indigo-300"></span>
@@ -283,6 +335,179 @@ let peer=null,conn=null,peerConns=[],isHost=false,wTimer=null,mySlotIdx=0;
 const MULTI_GAMES=['word','uno','snakes','tycoon'];
 const isMultiGame=g=>MULTI_GAMES.includes(g);
 
+/* สกุลเงิน Bobbet + ร้านค้ากรอบชื่อและสีชื่อ + ภารกิจรายวันรีเซ็ตทุก 1 วัน */
+const SHOP_FRAMES=[
+  {id:'nf-none',name:'กรอบพื้นฐาน',price:0},
+  {id:'nf-gold',name:'กรอบทองคำ',price:120},
+  {id:'nf-cyan',name:'กรอบนีออนฟ้า',price:160},
+  {id:'nf-rose',name:'กรอบกุหลาบแดง',price:200},
+  {id:'nf-royal',name:'กรอบราชาม่วง',price:280}
+];
+const SHOP_COLORS=[
+  {id:'nc-emerald',name:'สีเขียวมรกต',price:0},
+  {id:'nc-gold',name:'สีทองอร่าม',price:100},
+  {id:'nc-sky',name:'สีฟ้าสดใส',price:120},
+  {id:'nc-pink',name:'สีชมพูหวาน',price:140},
+  {id:'nc-lime',name:'สีเขียวมะนาว',price:160},
+  {id:'nc-rainbow',name:'สีรุ้งเรืองแสง',price:260}
+];
+const QUEST_DEFS=[
+  {id:'ck_streak10',game:'หมากฮอส',title:'ชนะติดต่อกัน 10 ตา',target:10,reward:250},
+  {id:'ck_kings5',game:'หมากฮอส',title:'มีราชา 5 ตัวในกระดาน',target:5,reward:120},
+  {id:'ck_loss10',game:'หมากฮอส',title:'ชนะโดยเสียไปแค่ 10 ตัวหรือน้อยกว่า',target:1,reward:140},
+  {id:'ch_win2',game:'หมากรุก',title:'ชนะหมากรุก 2 ตา',target:2,reward:120},
+  {id:'wd_word5',game:'ต่อคำ',title:'ตอบคำผ่าน 5 คำ',target:5,reward:110},
+  {id:'xo_win3',game:'XO',title:'ชนะ XO 3 ตา',target:3,reward:100},
+  {id:'rps_win3',game:'เป่ายิ้งฉุบ',title:'ชนะเป่ายิ้งฉุบ 3 รอบ',target:3,reward:100},
+  {id:'hm_win2',game:'Hangman',title:'ทายคำ Hangman ถูก 2 รอบ',target:2,reward:110},
+  {id:'uno_win2',game:'UNO',title:'ชนะ UNO 2 ตา',target:2,reward:130},
+  {id:'bb_score200',game:'Block Blast',title:'ทำคะแนน Block Blast ถึง 200 แต้ม',target:200,reward:140},
+  {id:'sn_win2',game:'บันไดงู',title:'ถึงช่อง 64 ชนะบันไดงู 2 ตา',target:2,reward:120},
+  {id:'ty_win1',game:'เกมเศรษฐี',title:'ชนะเกมเศรษฐี 1 ตา',target:1,reward:150}
+];
+
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function profileKey(){
+  return 'bg_prof_'+(isGuestUser?'guest':(curUser||'guest'));
+}
+function defaultProfile(){
+  const p={};
+  QUEST_DEFS.forEach(q=>{p[q.id]={prog:0,claimed:false};});
+  return {
+    day:todayKey(),
+    bobbet:0,
+    ownedFrames:['nf-none'],
+    ownedColors:['nc-emerald'],
+    frame:'nf-none',
+    color:'nc-emerald',
+    ckStreak:0,
+    quests:p
+  };
+}
+let userProf=defaultProfile();
+function loadProfile(){
+  let raw=null;
+  try{raw=JSON.parse(localStorage.getItem(profileKey())||'null');}catch(_){}
+  userProf=Object.assign(defaultProfile(),raw||{});
+  if(!Array.isArray(userProf.ownedFrames)||!userProf.ownedFrames.includes('nf-none'))userProf.ownedFrames=['nf-none'];
+  if(!Array.isArray(userProf.ownedColors)||!userProf.ownedColors.includes('nc-emerald'))userProf.ownedColors=['nc-emerald'];
+  if(userProf.day!==todayKey()){
+    userProf.day=todayKey();
+    userProf.ckStreak=0;
+    const fresh={};
+    QUEST_DEFS.forEach(q=>{fresh[q.id]={prog:0,claimed:false};});
+    userProf.quests=fresh;
+  }else{
+    QUEST_DEFS.forEach(q=>{
+      if(!userProf.quests[q.id])userProf.quests[q.id]={prog:0,claimed:false};
+    });
+  }
+  saveProfile();
+  renderEconomyUI();
+}
+function saveProfile(){
+  try{localStorage.setItem(profileKey(),JSON.stringify(userProf));}catch(_){}
+}
+function addQuestProgress(qId,val,setMax){
+  const st=userProf.quests[qId];if(!st)return;
+  if(setMax)st.prog=Math.max(st.prog,val);
+  else st.prog+=val;
+  saveProfile();
+  renderEconomyUI();
+}
+function claimQuest(qId){
+  const def=QUEST_DEFS.find(x=>x.id===qId),st=userProf.quests[qId];
+  if(!def||!st||st.claimed||st.prog<def.target)return;
+  st.claimed=true;
+  userProf.bobbet=(userProf.bobbet||0)+def.reward;
+  saveProfile();
+  renderEconomyUI();
+}
+function buyOrEquipFrame(id,price){
+  const msg=document.getElementById('shopMsg');
+  if(!userProf.ownedFrames.includes(id)){
+    if((userProf.bobbet||0)<price){if(msg)msg.textContent='Bobbet ไม่พอ! ไปทำภารกิจรายวันรับ Bobbet เพิ่มได้เลย';return;}
+    userProf.bobbet-=price;
+    userProf.ownedFrames.push(id);
+    if(msg)msg.textContent='ซื้อกรอบชื่อสำเร็จ!';
+  }else{
+    if(msg)msg.textContent='สวมใส่กรอบชื่อแล้ว!';
+  }
+  userProf.frame=id;
+  saveProfile();
+  renderEconomyUI();
+}
+function buyOrEquipColor(id,price){
+  const msg=document.getElementById('shopMsg');
+  if(!userProf.ownedColors.includes(id)){
+    if((userProf.bobbet||0)<price){if(msg)msg.textContent='Bobbet ไม่พอ! ไปทำภารกิจรายวันรับ Bobbet เพิ่มได้เลย';return;}
+    userProf.bobbet-=price;
+    userProf.ownedColors.push(id);
+    if(msg)msg.textContent='ซื้อสีชื่อสำเร็จ!';
+  }else{
+    if(msg)msg.textContent='เปลี่ยนสีชื่อแล้ว!';
+  }
+  userProf.color=id;
+  saveProfile();
+  renderEconomyUI();
+}
+function toggleLobbyPanel(which){
+  const sp=document.getElementById('shopPanel'),qp=document.getElementById('questPanel');
+  if(which==='shop'){sp.classList.toggle('hidden');qp.classList.add('hidden');}
+  else{qp.classList.toggle('hidden');sp.classList.add('hidden');}
+  renderEconomyUI();
+}
+function renderEconomyUI(){
+  const balEl=document.getElementById('bobbetBalance');
+  const badge=document.getElementById('userBadge');
+  const nameEl=document.getElementById('curUserTxt');
+  const resetLbl=document.getElementById('questResetLbl');
+  const dayTag=document.getElementById('questDayTag');
+  if(balEl)balEl.textContent=String(userProf.bobbet||0);
+  if(badge){
+    badge.className='px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 truncate '+(userProf.frame||'nf-none');
+  }
+  if(nameEl){
+    nameEl.className='font-extrabold truncate '+(userProf.color||'nc-emerald');
+  }
+  if(resetLbl)resetLbl.textContent='รีเซ็ตทุก 1 วัน';
+  if(dayTag)dayTag.textContent='รอบวันที่ '+todayKey();
+
+  const fl=document.getElementById('shopFramesList');
+  if(fl){
+    fl.innerHTML=SHOP_FRAMES.map(f=>{
+      const owned=userProf.ownedFrames.includes(f.id),eq=userProf.frame===f.id;
+      const btnTxt=eq?'กำลังใช้อยู่':(owned?'สวมใส่':('ซื้อ '+f.price+' Bobbet'));
+      const btnCls=eq?'bg-emerald-700 text-white':(owned?'bg-indigo-600 text-white':'bg-amber-500 text-slate-950 font-extrabold');
+      return '<div class="flex items-center justify-between bg-slate-900 p-2 rounded-lg border border-slate-800 gap-2"><span class="px-2 py-0.5 rounded '+f.id+' text-[11px] font-bold">'+f.name+'</span><button onclick="buyOrEquipFrame(\''+f.id+'\','+f.price+')" class="px-2.5 py-1 rounded-lg text-[11px] shrink-0 '+btnCls+'">'+btnTxt+'</button></div>';
+    }).join('');
+  }
+  const cl=document.getElementById('shopColorsList');
+  if(cl){
+    cl.innerHTML=SHOP_COLORS.map(c=>{
+      const owned=userProf.ownedColors.includes(c.id),eq=userProf.color===c.id;
+      const btnTxt=eq?'กำลังใช้อยู่':(owned?'สวมใส่':('ซื้อ '+c.price+' Bobbet'));
+      const btnCls=eq?'bg-emerald-700 text-white':(owned?'bg-indigo-600 text-white':'bg-amber-500 text-slate-950 font-extrabold');
+      return '<div class="flex items-center justify-between bg-slate-900 p-2 rounded-lg border border-slate-800 gap-2"><span class="font-bold '+c.id+'">'+c.name+'</span><button onclick="buyOrEquipColor(\''+c.id+'\','+c.price+')" class="px-2.5 py-1 rounded-lg text-[11px] shrink-0 '+btnCls+'">'+btnTxt+'</button></div>';
+    }).join('');
+  }
+  const ql=document.getElementById('questList');
+  if(ql){
+    ql.innerHTML=QUEST_DEFS.map(q=>{
+      const st=userProf.quests[q.id]||{prog:0,claimed:false};
+      const curP=Math.min(q.target,st.prog||0);
+      const done=curP>=q.target;
+      let actBtn='<span class="text-[11px] text-slate-400">+'+q.reward+' Bobbet</span>';
+      if(st.claimed)actBtn='<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px]">รับแล้ว</span>';
+      else if(done)actBtn='<button onclick="claimQuest(\''+q.id+'\')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold text-[11px]">รับ +'+q.reward+'</button>';
+      return '<div class="flex items-center justify-between bg-slate-900 p-2 rounded-lg border border-slate-800 gap-2"><div class="min-w-0"><div class="text-[10px] text-indigo-300 font-bold">'+q.game+'</div><div class="font-semibold text-slate-100 truncate">'+q.title+'</div><div class="text-[10px] text-slate-400">ความคืบหน้า: '+curP+'/'+q.target+'</div></div><div class="shrink-0">'+actBtn+'</div></div>';
+    }).join('');
+  }
+}
+
 const getAccs=()=>JSON.parse(localStorage.getItem('bg_accs')||'{}');
 const setAccs=o=>localStorage.setItem('bg_accs',JSON.stringify(o));
 const getRem=()=>JSON.parse(localStorage.getItem('bg_rem_cred')||'null');
@@ -295,7 +520,12 @@ function setAuthTab(m){
   authSubmitBtn.textContent=m==='login'?'เข้าสู่ระบบ':'สร้าง ID และบันทึก';
   authSubmitBtn.className='w-full py-2.5 rounded-xl font-bold text-sm '+(m==='login'?'bg-indigo-600':'bg-emerald-600');
 }
-function enterLobby(name,asGuest){curUser=name;isGuestUser=!!asGuest;curUserTxt.textContent=name;authBox.classList.add('hidden');lobby.classList.remove('hidden');renderBBBoards();syncHostStartUI();}
+function enterLobby(name,asGuest){
+  curUser=name;isGuestUser=!!asGuest;curUserTxt.textContent=name;
+  loadProfile();
+  authBox.classList.add('hidden');lobby.classList.remove('hidden');
+  renderBBBoards();syncHostStartUI();
+}
 function submitAuth(){
   const name=accName.value.trim(),pass=accPass.value;
   if(!name||!pass)return void(authMsg.textContent='กรุณากรอกชื่อและรหัสผ่าน');
@@ -322,6 +552,15 @@ function setPartyMode(m){
   pmMulti.className='py-1.5 rounded-lg text-xs font-bold '+(partyMode==='multi'?'bg-amber-500 text-slate-950':'bg-slate-800');
   syncHostStartUI();
 }
+function startSoloBotAction(){
+  destroyActiveNet();
+  mode='ai';
+  partyMode='solo';
+  if(gameType==='word')startWordLocal();
+  else if(gameType==='uno')startUNO('ai');
+  else if(gameType==='snakes')startSnakes('ai');
+  else if(gameType==='tycoon')startTycoon('ai');
+}
 
 function syncHostStartUI(){
   const inRoom=!roomBox.classList.contains('hidden');
@@ -330,6 +569,8 @@ function syncHostStartUI(){
   multiModeBox.classList.toggle('hidden',!showMulti);
   if(showMulti){
     multiModeLabel.textContent='โหมดผู้เล่น '+gameThaiName(gameType)+' (1 คน / หลายคน)';
+    const isSolo=(partyMode==='solo');
+    if(typeof soloBotBox!=='undefined'&&soloBotBox)soloBotBox.classList.toggle('hidden',!isSolo);
     const showStartBtn=(partyMode==='multi');
     multiStartBox.classList.toggle('hidden',!showStartBtn);
     if(showStartBtn){
@@ -456,10 +697,29 @@ function setRule(r){rule=r;rHf.className='p-2 rounded-xl text-xs '+(r==='huff'?'
 function startLocal(m){destroyActiveNet();mode=m;mySide='w';if(gameType==='xo')return startXO(m);resetBoard();openGame();}
 function startSingleLocal(){destroyActiveNet();if(gameType==='hangman')startHangman('local');else if(gameType==='blockblast')startBlockBlast();}
 function openGame(){hideAllScreens();game.classList.remove('hidden');infoTxt.textContent=(gameType==='chess'?'หมากรุก':'หมากฮอส '+(rule==='huff'?'(หักขา)':'(ปกติ)'))+' • '+(mode==='ai'?('บอท:'+diffLabel()):mode.toUpperCase());draw();setTurnText();}
-function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();syncHostStartUI();}
+function goLobby(){clearInterval(wTimer);destroyActiveNet();hideAllScreens();lobby.classList.remove('hidden');roomBox.classList.add('hidden');renderBBBoards();renderEconomyUI();syncHostStartUI();}
+
+let ckLostWhite=0;
+function countWhiteKings(){
+  let n=0;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s==='w'&&b[r][c].k)n++;
+  return n;
+}
+function recordCheckersWin(){
+  if(gameType!=='checkers')return;
+  userProf.ckStreak=(userProf.ckStreak||0)+1;
+  addQuestProgress('ck_streak10',userProf.ckStreak,true);
+  if(ckLostWhite<=10)addQuestProgress('ck_loss10',1,false);
+  saveProfile();
+}
+function recordCheckersLoss(){
+  if(gameType!=='checkers')return;
+  userProf.ckStreak=0;
+  saveProfile();
+}
 
 function resetBoard(){
-  turn='w';sel=null;moves=[];huffs=[];over=false;huffBar.classList.add('hidden');
+  turn='w';sel=null;moves=[];huffs=[];over=false;ckLostWhite=0;huffBar.classList.add('hidden');
   b=Array.from({length:8},()=>Array(8).fill(null));
   if(gameType==='checkers'){
     for(let r=0;r<3;r++)for(let c=0;c<8;c++)if((r+c)%2)b[r][c]={s:'b',k:0};
@@ -526,16 +786,32 @@ function hasKing(side){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][
 function step(from,m){
   huffs=[];const hadCaps=(gameType==='checkers'&&rule==='huff'&&!m.cap)?allCaps(turn):[];
   const p=b[from.r][from.c];
-  if(m.cap&&!(m.cap.r===m.to.r&&m.cap.c===m.to.c))b[m.cap.r][m.cap.c]=null;
+  if(m.cap&&!(m.cap.r===m.to.r&&m.cap.c===m.to.c)){
+    const capPiece=b[m.cap.r][m.cap.c];
+    if(gameType==='checkers'&&capPiece&&capPiece.s==='w')ckLostWhite++;
+    b[m.cap.r][m.cap.c]=null;
+  }
   b[m.to.r][m.to.c]=p;b[from.r][from.c]=null;
-  if(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7)))p.k=1;
+  if(gameType==='checkers'&&!p.k&&((p.s==='w'&&m.to.r===0)||(p.s==='b'&&m.to.r===7))){
+    p.k=1;
+    if(p.s==='w')addQuestProgress('ck_kings5',countWhiteKings(),true);
+  }
   if(gameType==='chess'&&p.t==='P'&&(m.to.r===0||m.to.r===7))p.t='Q';
   if(hadCaps.length)huffs=hadCaps.map(x=>(x.r===from.r&&x.c===from.c)?{r:m.to.r,c:m.to.c}:x);
   sel=null;moves=[];const nextTurn=turn==='w'?'b':'w';
-  if(gameType==='chess'&&!hasKing(nextTurn)){over=true;const wm='🏆 '+(turn==='w'?outsideName():('บอท ('+diffLabel()+')'))+' ชนะ!';draw();setTurnText(wm);sync(wm);return;}
+  if(gameType==='chess'&&!hasKing(nextTurn)){
+    over=true;
+    if(turn==='w')addQuestProgress('ch_win2',1,false);
+    const wm='🏆 '+(turn==='w'?outsideName():('บอท ('+diffLabel()+')'))+' ชนะ!';draw();setTurnText(wm);sync(wm);return;
+  }
   turn=nextTurn;
   let any=false;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]&&b[r][c].s===turn&&getMoves(r,c).length)any=true;
-  if(!any)over=true;
+  if(!any){
+    over=true;
+    const winner=turn==='w'?'b':'w';
+    if(gameType==='checkers'){if(winner==='w')recordCheckersWin();else recordCheckersLoss();}
+    if(gameType==='chess'&&winner==='w')addQuestProgress('ch_win2',1,false);
+  }
   draw();const msg=over?'🏆 ชนะแล้ว!':undefined;setTurnText(msg);sync(msg||'');
   if(!over&&mode==='ai'&&turn==='b')setTimeout(bot,420);
 }
@@ -566,6 +842,15 @@ function tapXO(i){
   const myMark=isHost?'X':'O';
   if((mode==='ai'&&xoTurn!=='X')||(mode==='online'&&xoTurn!==myMark))return;
   xoB[i]=xoTurn;const res=checkXOWin(xoB);let msg='';
+  if(res){xoOver=true;if(res==='X')addQuestProgress('xo_win3',1,false);msg=res==='D'?'🤝 เสมอกัน!':('🏆 '+res+' ชนะ!');}else xoTurn=xoTurn==='X'?'O':'X';
+  drawXO(msg);if(mode==='online')broadcastAll({t:'xo',b:xoB,turn:xoTurn,o:xoOver,m:msg});
+  if(!xoOver&&mode==='ai'&&xoTurn==='O')setTimeout(botXO,320);
+}
+function botXO(){
+  if(xoOver||xoTurn!=='O')return;
+  const emp=xoB.map((v,i)=>v===''?i:-1).filter(i=>i>=0);if(!emp.length)return;
+  const pick=emp[Math.floor(Math.random()*emp.length)];
+  xoB[pick]='O';const res=checkXOWin(xoB);let msg='';
   if(res){xoOver=true;msg=res==='D'?'🤝 เสมอกัน!':'🤖 บอท (O) ชนะ!';}else xoTurn='X';
   drawXO(msg);
 }
@@ -591,7 +876,7 @@ function pickRPS(ch){
 function checkRPS(){
   if(!rpsMy||!rpsOp)return;rpsOpPick.textContent=RPS_ICON[rpsOp];
   if(rpsMy===rpsOp){rpsScore.d++;rpsResult.textContent='🤝 เสมอกัน!';}
-  else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;rpsResult.textContent='🎉 ชนะรอบนี้!';}
+  else if((rpsMy==='R'&&rpsOp==='S')||(rpsMy==='S'&&rpsOp==='P')||(rpsMy==='P'&&rpsOp==='R')){rpsScore.w++;addQuestProgress('rps_win3',1,false);rpsResult.textContent='🎉 ชนะรอบนี้!';}
   else{rpsScore.l++;rpsResult.textContent=(mode==='ai'?'🤖 บอทชนะรอบนี้!':'💀 แพ้รอบนี้!');}
   rpsScoreEl.innerHTML='<div>ชนะ: <b class="text-emerald-400">'+rpsScore.w+'</b></div><div>เสมอ: <b class="text-slate-300">'+rpsScore.d+'</b></div><div>แพ้: <b class="text-rose-400">'+rpsScore.l+'</b></div>';
   }
@@ -614,16 +899,23 @@ function drawHangman(){
   hmKeys.innerHTML='';
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{const b=document.createElement('button'),used=hmGuessed.has(ch);b.className='py-2 rounded-lg text-xs font-bold '+(used?(hmTarget.includes(ch)?'bg-emerald-700 opacity-60':'bg-rose-900 opacity-50'):'bg-slate-800 hover:bg-indigo-600');b.textContent=ch;b.disabled=used||won||lost;b.onclick=()=>guessHM(ch);hmKeys.appendChild(b);});
 }
-function guessHM(ch){if(hmGuessed.has(ch)||hmWrong>=6)return;hmGuessed.add(ch);if(!hmTarget.includes(ch))hmWrong++;drawHangman();if(mode==='online')broadcastAll({t:'hm',word:hmTarget,hint:hmHintTxt,g:[...hmGuessed],wrong:hmWrong});}
+function guessHM(ch){
+  if(hmGuessed.has(ch)||hmWrong>=6)return;
+  hmGuessed.add(ch);
+  if(!hmTarget.includes(ch))hmWrong++;
+  if([...hmTarget].every(c=>hmGuessed.has(c)))addQuestProgress('hm_win2',1,false);
+  drawHangman();
+  if(mode==='online')broadcastAll({t:'hm',word:hmTarget,hint:hmHintTxt,g:[...hmGuessed],wrong:hmWrong});
+}
 
-/* UNO: โหมด 1 คน หรือ หลายคน */
+/* UNO: โหมด 1 คน (บอท) หรือ หลายคน */
 const UNO_COLS=['R','Y','G','B'],UNO_BG={R:'bg-rose-600',Y:'bg-amber-500 text-slate-950',G:'bg-emerald-600',B:'bg-sky-600'},UNO_VALS=['0','1','2','3','4','5','6','7','8','9','SKIP','REV','+2'];
 let unoState=null;
 function makeUNODeck(){const d=[];for(const c of UNO_COLS)for(const v of UNO_VALS){d.push({c,v});if(v!=='0')d.push({c,v});}for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
 function startUNO(m){mode=m;resetUNO();}
 function resetUNO(){
   if(mode==='online'&&!isHost)return;
-  const isSolo=(mode!=='online'&&partyMode==='solo');
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
   const nP=(mode==='online')?Math.max(2,roomNames.length):2,deck=makeUNODeck(),hands=[],names=[];
   for(let i=0;i<nP;i++){
     if(i===0)names.push((mode==='online')?roomSlotName(1):outsideName());
@@ -633,12 +925,12 @@ function resetUNO(){
     hands.push(deck.splice(0,7));
   }
   let top=deck.pop();while(top&&!UNO_COLS.includes(top.c))top=deck.pop();
-  unoState={names,hands,deck,top:top||{c:'R',v:'5'},turn:0,dir:1,over:false,msg:'เริ่มเกม UNO ('+(mode==='online'?'ONLINE':(isSolo?'1 คน':'หลายคน'))+')!'};
-  hideAllScreens();unoGame.classList.remove('hidden');unoTitle.textContent='🃏 UNO • '+(mode==='online'?'ONLINE':(isSolo?'1 คน':'หลายคน'));
+  unoState={names,hands,deck,top:top||{c:'R',v:'5'},turn:0,dir:1,over:false,msg:'เริ่มเกม UNO ('+(mode==='online'?'ONLINE':(isSolo?('1 คน • บอท:'+diffLabel()):'หลายคน'))+')!'};
+  hideAllScreens();unoGame.classList.remove('hidden');unoTitle.textContent='🃏 UNO • '+(mode==='online'?'ONLINE':(isSolo?('1 คน • บอท:'+diffLabel()):'หลายคน'));
   drawUNO();if(mode==='online')broadcastAll({t:'uno',st:unoState});scheduleUNOAI();
 }
 const nextUNOTurn=(from,steps=1)=>(((from+(steps*unoState.dir))%unoState.names.length)+unoState.names.length)%unoState.names.length;
-function scheduleUNOAI(){if(unoState&&!unoState.over&&mode!=='online'&&partyMode==='solo'&&unoState.turn>0)setTimeout(botUNO,550);}
+function scheduleUNOAI(){if(unoState&&!unoState.over&&mode!=='online'&&(mode==='ai'||partyMode==='solo')&&unoState.turn>0)setTimeout(botUNO,550);}
 const canPlayUNO=(c,top)=>c.c===top.c||c.v===top.v;
 function drawUNOFromDeck(st){if(!st.deck.length)st.deck=makeUNODeck();return st.deck.pop();}
 function handleUNOAction(act,actorIdx){
@@ -648,7 +940,11 @@ function handleUNOAction(act,actorIdx){
   else{
     const card=hand[act.idx];if(!card||!canPlayUNO(card,st.top))return;
     hand.splice(act.idx,1);st.top=card;
-    if(!hand.length){st.over=true;st.msg='🏆 '+st.names[actorIdx]+' ชนะ UNO!';}
+    if(!hand.length){
+      st.over=true;
+      if(actorIdx===0)addQuestProgress('uno_win2',1,false);
+      st.msg='🏆 '+st.names[actorIdx]+' ชนะ UNO!';
+    }
     else if(card.v==='+2'){const v=nextUNOTurn(actorIdx,1);st.hands[v].push(drawUNOFromDeck(st),drawUNOFromDeck(st));st.turn=(len===2)?actorIdx:nextUNOTurn(actorIdx,2);st.msg=st.names[actorIdx]+' ลง +2!';}
     else if(card.v==='SKIP'){st.turn=(len===2)?actorIdx:nextUNOTurn(actorIdx,2);st.msg=st.names[actorIdx]+' ลง SKIP!';}
     else if(card.v==='REV'){if(len===2)st.turn=actorIdx;else{st.dir*=-1;st.turn=nextUNOTurn(actorIdx,1);}st.msg=st.names[actorIdx]+' เปลี่ยนทิศ!';}
@@ -659,7 +955,7 @@ function handleUNOAction(act,actorIdx){
 function unoDrawAction(){if(!unoState||unoState.over)return;const idx=(mode==='online')?mySlotIdx:0;if(unoState.turn!==idx)return;if(mode==='online'&&!isHost)return void broadcastAll({t:'uno_act',act:{type:'draw'}});handleUNOAction({type:'draw'},idx);}
 function unoPlayAction(i){if(!unoState||unoState.over)return;const idx=(mode==='online')?mySlotIdx:0;if(unoState.turn!==idx)return;if(mode==='online'&&!isHost)return void broadcastAll({t:'uno_act',act:{type:'play',idx:i}});handleUNOAction({type:'play',idx:i},idx);}
 function botUNO(){
-  const st=unoState;if(!st||st.over||mode==='online'||partyMode!=='solo'||st.turn===0)return;
+  const st=unoState;if(!st||st.over||mode==='online'||!(mode==='ai'||partyMode==='solo')||st.turn===0)return;
   const bIdx=st.turn,valid=st.hands[bIdx].map((c,i)=>({c,i})).filter(x=>canPlayUNO(x.c,st.top));
   if(valid.length)handleUNOAction({type:'play',idx:valid[Math.floor(Math.random()*valid.length)].i},bIdx);
   else handleUNOAction({type:'draw'},bIdx);
@@ -770,6 +1066,7 @@ function placeBBAt(sr,sc,pieceIdx){
   for(let r=0;r<8;r++)if(bbGridData[r].every(Boolean)){bbGridData[r].fill('');cleared++;}
   for(let c=0;c<8;c++)if(bbGridData.every(row=>row[c])){bbGridData.forEach(row=>row[c]='');cleared++;}
   bbScoreVal+=placedCells+(cleared*50);
+  addQuestProgress('bb_score200',bbScoreVal,true);
   if(hasRealID())saveBBScoreIfID(bbScoreVal);
   if(bbTray.every(x=>x.used))bbTray=makeBBTray();
   bbSel=bbTray.findIndex(x=>!x.used);
@@ -882,12 +1179,13 @@ function drawBlockBlast(){
   }
 }
 
-/* บันไดงู: โหมด 1 คน หรือ หลายคน */
+/* บันไดงู: โหมด 1 คน (บอท) หรือ หลายคน */
 const SN_JUMPS={3:22,8:26,20:29,28:55,37:60,17:4,19:7,21:9,43:34,50:12,54:31,62:18,63:44};
 let snPos=[1,1],snTurn=0,snOver=false,snDiceVal='-';
 function startSnakes(m){
   mode=m;hideAllScreens();snGame.classList.remove('hidden');
-  const label=(m==='online')?'ONLINE':(partyMode==='solo'?('1 คน • บอท:'+diffLabel()):'หลายคน');
+  const isSolo=(m==='ai'||(m!=='online'&&partyMode==='solo'));
+  const label=(m==='online')?'ONLINE':(isSolo?('1 คน • บอท:'+diffLabel()):'หลายคน');
   snTitle.textContent='🐍 บันไดงู • '+label;
   resetSnakes();
 }
@@ -897,10 +1195,10 @@ function resetSnakes(){
   snLog.textContent='ถึงช่อง 64 ก่อนชนะ! (ขึ้นบันได / โดนงูเลื่อนอัตโนมัติ)';
   drawSnakes();
   if(mode==='online')broadcastAll({t:'sn',pos:snPos,turn:snTurn,over:snOver,dice:snDiceVal,log:snLog.textContent});
-  if(mode!=='online'&&partyMode==='solo'&&snTurn===1)setTimeout(rollSnakes,500);
+  if(mode!=='online'&&(mode==='ai'||partyMode==='solo')&&snTurn===1)setTimeout(rollSnakes,500);
 }
 function drawSnakes(){
-  const isSolo=(mode!=='online'&&partyMode==='solo');
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
   const p0=(mode==='online')?(roomNames[0]||roomSlotName(1)):outsideName();
   const p1=(mode==='online')?(roomNames[1]||roomSlotName(2)):(isSolo?('บอท ('+diffLabel()+')'):'ผู้เล่น 2');
   snStatus.textContent=snOver?'จบเกม!':('ตาของ: '+(snTurn===0?p0:p1)+' | '+p0+' ช่อง '+snPos[0]+' • '+p1+' ช่อง '+snPos[1]);
@@ -926,8 +1224,8 @@ function drawSnakes(){
 }
 function rollSnakes(){
   if(snOver)return;
-  const isSolo=(mode!=='online'&&partyMode==='solo');
-  const canAct=(mode==='local')||(mode==='online'&&snTurn===mySlotIdx);
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
+  const canAct=(mode==='local')||(mode==='ai')||(mode==='online'&&snTurn===mySlotIdx);
   if(!canAct)return;
   const d=Math.floor(Math.random()*6)+1;snDiceVal=String(d);
   const actorName=snTurn===0?((mode==='online')?(roomNames[0]||roomSlotName(1)):outsideName()):((mode==='online')?(roomNames[1]||roomSlotName(2)):(isSolo?('บอท ('+diffLabel()+')'):'ผู้เล่น 2'));
@@ -940,14 +1238,18 @@ function rollSnakes(){
     next=dest;
   }
   snPos[snTurn]=next;
-  if(next===64){snOver=true;snLog.textContent='🏆 '+actorName+' ทอยได้ '+d+' ถึงช่อง 64 ชนะแล้ว!';}
+  if(next===64){
+    snOver=true;
+    if(snTurn===0)addQuestProgress('sn_win2',1,false);
+    snLog.textContent='🏆 '+actorName+' ทอยได้ '+d+' ถึงช่อง 64 ชนะแล้ว!';
+  }
   else{snLog.textContent=actorName+' ทอยได้ '+d+' ไปช่อง '+next+extra;snTurn=snTurn===0?1:0;}
   drawSnakes();
   if(mode==='online')broadcastAll({t:'sn',pos:snPos,turn:snTurn,over:snOver,dice:snDiceVal,log:snLog.textContent});
   if(!snOver&&isSolo&&snTurn===1)setTimeout(rollSnakes,550);
 }
 
-/* เกมเศรษฐี: โหมด 1 คน หรือ หลายคน */
+/* เกมเศรษฐี: โหมด 1 คน (บอท) หรือ หลายคน */
 const TY_TILES=[
   {name:'จุดเริ่ม',price:0,rent:0,owner:-1},
   {name:'ซอยหมู',price:120,rent:45,owner:-1},
@@ -965,13 +1267,14 @@ const TY_TILES=[
 let tyState=null;
 function startTycoon(m){
   mode=m;hideAllScreens();tyGame.classList.remove('hidden');
-  const label=(m==='online')?'ONLINE':(partyMode==='solo'?('1 คน • บอท:'+diffLabel()):'หลายคน');
+  const isSolo=(m==='ai'||(m!=='online'&&partyMode==='solo'));
+  const label=(m==='online')?'ONLINE':(isSolo?('1 คน • บอท:'+diffLabel()):'หลายคน');
   tyTitle.textContent='🏙️ เกมเศรษฐี • '+label;
   resetTycoon();
 }
 function resetTycoon(){
   if(mode==='online'&&!isHost)return;
-  const isSolo=(mode!=='online'&&partyMode==='solo');
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
   const p0=(mode==='online')?(roomNames[0]||roomSlotName(1)):outsideName();
   const p1=(mode==='online')?(roomNames[1]||roomSlotName(2)):(isSolo?('บอท ('+diffLabel()+')'):'ผู้เล่น 2');
   tyState={
@@ -990,7 +1293,7 @@ function resetTycoon(){
 }
 function drawTycoon(){
   const st=tyState;if(!st)return;
-  const isSolo=(mode!=='online'&&partyMode==='solo');
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
   tyMoney.innerHTML=st.names.map((nm,i)=>'<div class="p-2 rounded-xl border '+(i===st.turn&&!st.over?'bg-indigo-950 border-amber-400':'bg-slate-950 border-slate-800')+'"><div class="font-bold truncate">'+nm+'</div><div class="text-emerald-400 font-extrabold">฿'+st.cash[i]+'</div></div>').join('');
   tyStatus.textContent=st.over?'จบเกม!':('ตาของ: '+st.names[st.turn]);
   tyLog.textContent=st.log;
@@ -1012,8 +1315,8 @@ function drawTycoon(){
 }
 function rollTycoon(){
   const st=tyState;if(!st||st.over||st.rolled)return;
-  const isSolo=(mode!=='online'&&partyMode==='solo');
-  const canAct=(mode==='local')||(mode==='online'&&st.turn===mySlotIdx);
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
+  const canAct=(mode==='local')||(mode==='ai')||(mode==='online'&&st.turn===mySlotIdx);
   if(!canAct)return;
   const d=Math.floor(Math.random()*6)+1,idx=st.turn,opp=idx===0?1:0;
   const oldPos=st.pos[idx],newPos=(oldPos+d)%st.tiles.length;
@@ -1027,7 +1330,11 @@ function rollTycoon(){
     const pay=Math.min(st.cash[idx],tile.rent);
     st.cash[idx]-=pay;st.cash[tile.owner]+=pay;
     msg+=' จ่ายค่าผ่านทาง ฿'+pay+' ให้ '+st.names[tile.owner];
-    if(st.cash[idx]<=0){st.over=true;msg+=' • 🏆 '+st.names[opp]+' ชนะ!';}
+    if(st.cash[idx]<=0){
+      st.over=true;
+      if(opp===0)addQuestProgress('ty_win1',1,false);
+      msg+=' • 🏆 '+st.names[opp]+' ชนะ!';
+    }
   }
   st.log=msg;drawTycoon();
   if(mode==='online')broadcastAll({t:'ty',st:tyState});
@@ -1050,7 +1357,7 @@ function buyTycoonProp(){
 }
 function endTycoonTurn(){
   const st=tyState;if(!st||st.over||!st.rolled)return;
-  const isSolo=(mode!=='online'&&partyMode==='solo');
+  const isSolo=(mode==='ai'||(mode!=='online'&&partyMode==='solo'));
   st.rolled=false;st.turn=st.turn===0?1:0;
   st.log='ถึงตา '+st.names[st.turn];
   drawTycoon();
@@ -1058,17 +1365,17 @@ function endTycoonTurn(){
   if(!st.over&&isSolo&&st.turn===1)setTimeout(rollTycoon,500);
 }
 
-/* ต่อคำ: โหมด 1 คน หรือ หลายคน */
+/* ต่อคำ: โหมด 1 คน (บอท) หรือ หลายคน */
 let pc=1,pl=[],wt=0,wStart='',wWord='',wRem=15,wEnd=false,usedWords=new Set();
 const TH_OK=/^[ก-ฮะ-ูเ-ไ็่้๊๋์]$/;
 const TH_WORDS=new Set(['กา','กาก','กาง','กิน','กู้','เก่ง','เกาะ','ไกล','ไก่','ขา','ขาย','ข่าว','ไข่','ของ','คน','คำ','คิด','คืน','ใจ','จาน','ช้าง','ช้า','ซื้อ','ดี','ดู','เดิน','เดือน','ต้น','ตัว','ตา','ตื่น','ตี','เต่า','ถุง','ทำ','ที','ทุก','ไทย','นก','นอน','น้ำ','นิ้ว','ใน','บิน','ใบ','ปลา','ปู','เป็น','เปิด','ไป','ผี','ฝน','พัด','พ่อ','พี่','พูด','ไฟ','มด','มา','ม้า','มี','มือ','แม่','ไม้','ยก','ยิ้ม','รถ','รัก','รับ','ลง','ลม','ลอย','เล่น','วัน','ว่าย','วิ่ง','เวลา','แสง','ใส่','หก','หนู','หมอ','หมา','หัว','หิว','ใหญ่','ใหม่','ให้','ออก','อาย','อิ่ม','เอา','ไอ']);
 function setPC(n){pc=n;setPartyMode(n>1?'multi':'solo');}
 function showWordScreen(){hideAllScreens();wordGame.classList.remove('hidden');wTitle.textContent='🔤 ต่อคำ • '+(mode==='online'?'ONLINE':(partyMode==='multi'?'หลายคน':'1 คน'));}
 function startWordLocal(){
-  mode='local';partyMode='solo';pc=1;pl=[];usedWords=new Set();
+  mode='ai';partyMode='solo';pc=1;pl=[];usedWords=new Set();
   pl.push({name:outsideName(),hp:3,bot:false});
   pl.push({name:'บอท ('+diffLabel()+')',hp:3,bot:true});
-  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกมโหมด 1 คน! คนละ 3 หัวใจ');
+  wEnd=false;showWordScreen();wt=nextAlive(-1);dealPrompt('เริ่มเกมโหมด 1 คนกับบอท! คนละ 3 หัวใจ');
 }
 function startWordMultiLocal(){
   mode='local';partyMode='multi';pl=[];usedWords=new Set();
@@ -1124,7 +1431,9 @@ async function applyWordAnswer(candidate,actorIdx){
   clearInterval(wTimer);wWord=candidate;drawWord();
   if(usedWords.has(candidate)){pl[wt].hp=Math.max(0,pl[wt].hp-1);return afterLoss('🔁 "'+candidate+'" เคยตอบแล้ว! '+pl[wt].name+' เสีย 1 หัวใจ');}
   if(!(await hasMeaning(candidate))){pl[wt].hp=Math.max(0,pl[wt].hp-1);return afterLoss('❌ "'+candidate+'" ไม่ผ่าน! '+pl[wt].name+' เสีย 1 หัวใจ');}
-  usedWords.add(candidate);const passed=pl[wt].name;wt=nextAlive(wt);
+  usedWords.add(candidate);
+  if(pl[wt]&&!pl[wt].bot&&actorIdx===0)addQuestProgress('wd_word5',1,false);
+  const passed=pl[wt].name;wt=nextAlive(wt);
   dealPrompt('✅ '+passed+' ตอบ "'+candidate+'" ผ่าน! ถึงตา '+pl[wt].name);
 }
 function runWBot(){
